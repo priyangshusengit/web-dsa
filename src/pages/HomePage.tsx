@@ -23,6 +23,7 @@ import {
   TelemetryRadialGauge,
   TelemetryWaveform,
 } from '../components/motion/ObsidianPrimitives';
+import { SectionRail, type RailSection } from '../components/motion/SectionRail';
 import { BarsScene } from '../components/visualizer/BarsScene';
 import { StepPlayer } from '../components/visualizer/StepPlayer';
 import { ALGORITHMS, FEATURED_ALGORITHMS } from '../data/algorithms';
@@ -84,11 +85,23 @@ const FEATURES = [
   },
 ];
 
+const HOME_SECTIONS: RailSection[] = [
+  { id: 'hero', label: 'Overview' },
+  { id: 'languages', label: 'Languages' },
+  { id: 'featured', label: 'Featured' },
+  { id: 'live-demo', label: 'Live Demo' },
+  { id: 'how-it-works', label: 'Workflow' },
+  { id: 'features', label: 'Features' },
+  { id: 'start-exploring', label: 'Explore' },
+];
+
 export function HomePage() {
   return (
     <div>
+      <SectionRail sections={HOME_SECTIONS} />
+
       {/* Hero */}
-      <section className="relative overflow-hidden">
+      <section id="hero" className="relative overflow-hidden">
         <div className="pointer-events-none absolute inset-0 bg-grid" aria-hidden="true" />
         <div
           className="pointer-events-none absolute -left-32 top-0 h-[28rem] w-[28rem] rounded-full bg-[#1A3310]/45 blur-[130px]"
@@ -131,7 +144,7 @@ export function HomePage() {
               </MagneticLink>
               <Link
                 to="/algorithms/bubble-sort"
-                className="inline-flex h-12 items-center justify-center gap-2 rounded-xl border border-white/[0.08] bg-[#101210]/75 px-5 text-sm font-bold text-[#F5F7F5] backdrop-blur-md transition hover:border-[#D4FF2B]/35 hover:text-[#D4FF2B]"
+                className="inline-flex h-12 items-center justify-center gap-2 rounded-xl border border-white/[0.08] bg-[#101210]/75 px-5 text-sm font-bold text-[#F5F7F5] backdrop-blur-md transition hover:border-[#D4FF2B]/40 hover:text-[#D4FF2B]"
               >
                 <PlayCircle size={17} className="text-[#D4FF2B]" aria-hidden="true" />
                 Try Bubble Sort
@@ -182,122 +195,132 @@ export function HomePage() {
           </div>
 
           {/* Hero editor preview */}
-          <div className="relative mx-auto w-full min-w-0 max-w-lg animate-fade-up lg:mx-0 lg:pl-16" style={{ animationDelay: '120ms' }}>
+          <div
+            className="relative mx-auto w-full min-w-0 max-w-lg animate-fade-up lg:mx-0 lg:pl-16"
+            style={{ animationDelay: '120ms' }}
+          >
             <div className="relative">
-            <div
-              className="pointer-events-none absolute -inset-5 rounded-[2.2rem] bg-gradient-to-tr from-[#D4FF2B]/15 via-[#65A30D]/10 to-[#1A3310]/25 blur-2xl"
-              aria-hidden="true"
-            />
-            <SpotlightCard className="relative overflow-hidden rounded-3xl shadow-2xl shadow-black/60">
-              <div className="flex items-center gap-3 border-b border-white/[0.08] bg-white/[0.02] px-4 py-3">
-                <div className="flex gap-1.5" aria-hidden="true">
-                  <span className="h-2.5 w-2.5 rounded-full bg-white/20" />
-                  <span className="h-2.5 w-2.5 rounded-full bg-white/20" />
-                  <span className="h-2.5 w-2.5 rounded-full bg-[#D4FF2B]" />
-                </div>
-                <div className="flex flex-1 items-center gap-2 font-mono text-[11px] font-semibold text-[#9AA39A]">
-                  <Code2 size={13} className="text-[#D4FF2B]" aria-hidden="true" />
-                  bubble_sort.py
-                </div>
-                <span className="rounded-md border border-[#D4FF2B]/30 bg-[#D4FF2B]/10 px-1.5 py-0.5 font-mono text-[9px] font-bold text-[#D4FF2B]">
-                  O(n²)
-                </span>
-              </div>
-
-              <div className="scrollbar-thin overflow-x-auto bg-[#080908] px-4 py-3">
-                <pre className="font-mono text-[10.5px] leading-[1.65] sm:text-[11.5px]">
-                  <code>
-                    {HERO_LINES.map((tokens, lineIndex) => (
-                      <div key={lineIndex} className="flex">
-                        <span className="w-6 shrink-0 select-none pr-2 text-right text-[#687068]">
-                          {lineIndex + 1}
-                        </span>
-                        <span className="whitespace-pre">
-                          {tokens.map((token, tokenIndex) => (
-                            <span key={tokenIndex} className={TOKEN_CLASS[token.type]}>
-                              {token.text}
-                            </span>
-                          ))}
-                        </span>
-                      </div>
-                    ))}
-                  </code>
-                </pre>
-              </div>
-
-              <div className="px-5 pb-5 pt-4">
-                <div className="mb-3 flex items-center justify-between">
-                  <span className="inline-flex items-center gap-2 font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-[#9AA39A]">
-                    <span className="relative flex h-1.5 w-1.5">
-                      <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#D4FF2B] opacity-75" />
-                      <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-[#D4FF2B]" />
-                    </span>
-                    Live trace
-                    <TelemetryWaveform />
+              <div
+                className="pointer-events-none absolute -inset-5 rounded-[2.2rem] bg-gradient-to-tr from-[#D4FF2B]/15 via-[#65A30D]/10 to-[#1A3310]/25 blur-2xl"
+                aria-hidden="true"
+              />
+              <SpotlightCard className="relative overflow-hidden rounded-3xl shadow-2xl shadow-black/60">
+                <div className="flex items-center gap-3 border-b border-white/[0.08] bg-white/[0.02] px-4 py-3">
+                  <div className="flex gap-1.5" aria-hidden="true">
+                    <span className="h-2.5 w-2.5 rounded-full bg-white/20" />
+                    <span className="h-2.5 w-2.5 rounded-full bg-white/20" />
+                    <span className="h-2.5 w-2.5 rounded-full bg-[#D4FF2B]" />
+                  </div>
+                  <div className="flex flex-1 items-center gap-2 font-mono text-[11px] font-semibold text-[#9AA39A]">
+                    <Code2 size={13} className="text-[#D4FF2B]" aria-hidden="true" />
+                    bubble_sort.py
+                  </div>
+                  <span className="rounded-md border border-[#D4FF2B]/30 bg-[#D4FF2B]/10 px-1.5 py-0.5 font-mono text-[9px] font-bold text-[#D4FF2B]">
+                    O(n²)
                   </span>
-                  <Link
-                    to="/algorithms/bubble-sort"
-                    className="inline-flex items-center gap-1 font-mono text-[10px] font-bold text-[#D4FF2B] hover:text-[#E2FF66]"
-                  >
-                    Open lesson <ArrowRight size={11} aria-hidden="true" />
-                  </Link>
                 </div>
 
-                <div className="flex h-24 items-end gap-1.5 sm:h-28">
-                  {HERO_BARS.map((value, index) => {
-                    const isCompare = index === 0 || index === 1;
-                    const isSorted = index === HERO_BARS.length - 1;
-                    return (
-                      <div key={index} className="flex h-full flex-1 flex-col items-center justify-end gap-0.5">
-                        <span className={`font-mono text-[9px] font-bold ${isCompare ? 'text-[#D4FF2B]' : 'text-[#687068]'}`}>
-                          {value}
-                        </span>
+                <div className="scrollbar-thin overflow-x-auto bg-[#080908] px-4 py-3">
+                  <pre className="font-mono text-[10.5px] leading-[1.65] sm:text-[11.5px]">
+                    <code>
+                      {HERO_LINES.map((tokens, lineIndex) => (
+                        <div key={lineIndex} className="flex">
+                          <span className="w-6 shrink-0 select-none pr-2 text-right text-[#687068]">
+                            {lineIndex + 1}
+                          </span>
+                          <span className="whitespace-pre">
+                            {tokens.map((token, tokenIndex) => (
+                              <span key={tokenIndex} className={TOKEN_CLASS[token.type]}>
+                                {token.text}
+                              </span>
+                            ))}
+                          </span>
+                        </div>
+                      ))}
+                    </code>
+                  </pre>
+                </div>
+
+                <div className="px-5 pb-5 pt-4">
+                  <div className="mb-3 flex items-center justify-between">
+                    <span className="inline-flex items-center gap-2 font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-[#9AA39A]">
+                      <span className="relative flex h-1.5 w-1.5">
+                        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#D4FF2B] opacity-75" />
+                        <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-[#D4FF2B]" />
+                      </span>
+                      Live trace
+                      <TelemetryWaveform />
+                    </span>
+                    <Link
+                      to="/algorithms/bubble-sort"
+                      className="inline-flex items-center gap-1 font-mono text-[10px] font-bold text-[#D4FF2B] hover:text-[#E2FF66]"
+                    >
+                      Open lesson <ArrowRight size={11} aria-hidden="true" />
+                    </Link>
+                  </div>
+
+                  <div className="flex h-24 items-end gap-1.5 sm:h-28">
+                    {HERO_BARS.map((value, index) => {
+                      const isCompare = index === 0 || index === 1;
+                      const isSorted = index === HERO_BARS.length - 1;
+                      return (
                         <div
-                          className={`w-full rounded-t bg-gradient-to-t transition-all ${
-                            isCompare
-                              ? 'animate-pulse-soft from-[#65A30D] to-[#D4FF2B] shadow-[0_0_18px_rgba(212,255,43,0.3)]'
-                              : isSorted
-                                ? 'from-[#1A3310] to-[#65A30D]'
-                                : 'from-white/10 to-white/25'
-                          }`}
-                          style={{ height: `${(value / 8) * 100}%` }}
-                        />
-                      </div>
-                    );
-                  })}
+                          key={index}
+                          className="flex h-full flex-1 flex-col items-center justify-end gap-0.5"
+                        >
+                          <span
+                            className={`font-mono text-[9px] font-bold ${
+                              isCompare ? 'text-[#D4FF2B]' : 'text-[#687068]'
+                            }`}
+                          >
+                            {value}
+                          </span>
+                          <div
+                            className={`w-full rounded-t bg-gradient-to-t transition-all ${
+                              isCompare
+                                ? 'animate-pulse-soft from-[#65A30D] to-[#D4FF2B] shadow-[0_0_18px_rgba(212,255,43,0.3)]'
+                                : isSorted
+                                  ? 'from-[#1A3310] to-[#65A30D]'
+                                  : 'from-white/10 to-white/25'
+                            }`}
+                            style={{ height: `${(value / 8) * 100}%` }}
+                          />
+                        </div>
+                      );
+                    })}
+                  </div>
+                  <p className="mt-3 rounded-lg border border-white/[0.06] bg-white/[0.03] px-3 py-2 text-[10px] font-medium text-[#9AA39A]">
+                    <span className="font-bold text-[#D4FF2B]">Comparing 5 and 1</span> — out of
+                    order, so the animation swaps them and moves on.
+                  </p>
                 </div>
-                <p className="mt-3 rounded-lg border border-white/[0.06] bg-white/[0.03] px-3 py-2 text-[10px] font-medium text-[#9AA39A]">
-                  <span className="font-bold text-[#D4FF2B]">Comparing 5 and 1</span>{' '}
-                  — out of order, so the animation swaps them and moves on.
-                </p>
-              </div>
-            </SpotlightCard>
+              </SpotlightCard>
 
-            <div className="obsidian-glass absolute -left-24 top-40 z-20 hidden max-w-[190px] items-start gap-2.5 rounded-2xl p-3 shadow-2xl shadow-black/60 lg:flex">
-              <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-[#D4FF2B]/15 text-[#D4FF2B]">
-                <Gauge size={14} />
-              </span>
-              <div>
-                <p className="font-mono text-[10px] font-extrabold text-[#F5F7F5]">
-                  O(n²) explained
-                </p>
-                <p className="mt-0.5 text-[9px] leading-snug text-[#9AA39A]">
-                  No maths degree needed.
-                </p>
+              <div className="obsidian-glass absolute -left-24 top-40 z-20 hidden max-w-[190px] items-start gap-2.5 rounded-2xl p-3 shadow-2xl shadow-black/60 lg:flex">
+                <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-[#D4FF2B]/15 text-[#D4FF2B]">
+                  <Gauge size={14} />
+                </span>
+                <div>
+                  <p className="font-mono text-[10px] font-extrabold text-[#F5F7F5]">
+                    O(n²) explained
+                  </p>
+                  <p className="mt-0.5 text-[9px] leading-snug text-[#9AA39A]">
+                    No maths degree needed.
+                  </p>
+                </div>
               </div>
-            </div>
 
-            <div className="obsidian-glass absolute -bottom-5 -right-3 z-20 hidden items-center gap-2.5 rounded-2xl p-3 shadow-2xl shadow-black/60 md:flex">
-              <span className="grid h-7 w-7 place-items-center rounded-lg bg-[#D4FF2B]/15 text-[#D4FF2B]">
-                <CheckCircle2 size={14} />
-              </span>
-              <div>
-                <p className="font-mono text-[10px] font-extrabold text-[#F5F7F5]">
-                  12 code examples
-                </p>
-                <p className="font-mono text-[9px] text-[#687068]">across 7 languages</p>
+              <div className="obsidian-glass absolute -bottom-5 -right-3 z-20 hidden items-center gap-2.5 rounded-2xl p-3 shadow-2xl shadow-black/60 md:flex">
+                <span className="grid h-7 w-7 place-items-center rounded-lg bg-[#D4FF2B]/15 text-[#D4FF2B]">
+                  <CheckCircle2 size={14} />
+                </span>
+                <div>
+                  <p className="font-mono text-[10px] font-extrabold text-[#F5F7F5]">
+                    12 code examples
+                  </p>
+                  <p className="font-mono text-[9px] text-[#687068]">across 7 languages</p>
+                </div>
               </div>
-            </div>
             </div>
           </div>
         </div>
@@ -305,7 +328,10 @@ export function HomePage() {
 
       {/* Language strip */}
       <RevealBlock>
-        <section className="border-y border-white/[0.08] bg-[#101210]/45 py-10 backdrop-blur-md">
+        <section
+          id="languages"
+          className="border-y border-white/[0.08] bg-[#101210]/45 py-10 backdrop-blur-md"
+        >
           <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
               <div>
@@ -314,13 +340,14 @@ export function HomePage() {
                 </p>
                 <h2 className="display-heading mt-1 text-lg font-bold text-[#F5F7F5]">
                   Learn the algorithm once.{' '}
-                  <span className="font-editorial-italic text-[1.12em]">Read it in the language you use.</span>
+                  <span className="font-editorial-italic text-[1.12em]">
+                    Read it in the language you use.
+                  </span>
                 </h2>
               </div>
               <p className="font-mono text-xs font-medium text-[#687068]">
-                Full code in{' '}
-                <span className="font-bold text-[#F5F7F5]">7 languages</span> today
-                · 20 mapped on the roadmap
+                Full code in <span className="font-bold text-[#F5F7F5]">7 languages</span> today · 20
+                mapped on the roadmap
               </p>
             </div>
 
@@ -341,7 +368,9 @@ export function HomePage() {
                   />
                   {language.name}
                   {language.status === 'coming-soon' && (
-                    <span className="text-[8px] font-bold uppercase tracking-wide opacity-70">soon</span>
+                    <span className="text-[8px] font-bold uppercase tracking-wide opacity-70">
+                      soon
+                    </span>
                   )}
                 </span>
               ))}
@@ -351,7 +380,7 @@ export function HomePage() {
       </RevealBlock>
 
       {/* Featured */}
-      <section className="mx-auto w-full max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
+      <section id="featured" className="mx-auto w-full max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
         <RevealBlock>
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div>
@@ -369,9 +398,14 @@ export function HomePage() {
             </div>
             <Link
               to="/explore"
-              className="inline-flex shrink-0 items-center gap-1.5 font-mono text-sm font-bold text-[#D4FF2B] transition hover:text-[#E2FF66]"
+              className="group inline-flex shrink-0 items-center gap-2 font-mono text-sm font-bold text-[#D4FF2B] transition hover:text-[#E2FF66]"
             >
-              Browse all {ALGORITHMS.length} lessons <ArrowRight size={15} />
+              Browse all {ALGORITHMS.length} lessons
+              <ArrowRight
+                size={15}
+                className="transition-transform group-hover:translate-x-0.5"
+                aria-hidden="true"
+              />
             </Link>
           </div>
         </RevealBlock>
@@ -387,7 +421,10 @@ export function HomePage() {
 
       {/* Live demo */}
       <RevealBlock>
-        <section className="relative overflow-hidden border-y border-white/[0.08] bg-[#101210]/45 py-16 backdrop-blur-md lg:py-20">
+        <section
+          id="live-demo"
+          className="relative overflow-hidden border-y border-white/[0.08] bg-[#101210]/45 py-16 backdrop-blur-md lg:py-20"
+        >
           <div
             className="pointer-events-none absolute -right-20 top-10 h-72 w-72 rounded-full bg-[#1A3310]/50 blur-3xl"
             aria-hidden="true"
@@ -400,7 +437,9 @@ export function HomePage() {
               <h2 className="display-heading mt-4 text-3xl font-extrabold text-[#F5F7F5] sm:text-4xl">
                 Press play.
                 <br />
-                <span className="font-editorial-italic text-[1.1em]">Watch the algorithm explain itself.</span>
+                <span className="font-editorial-italic text-[1.1em]">
+                  Watch the algorithm explain itself.
+                </span>
               </h2>
               <p className="mt-4 text-sm leading-relaxed text-[#9AA39A] sm:text-base">
                 Every step is narrated in plain English while the bars, pointers, stack frames, or
@@ -414,7 +453,11 @@ export function HomePage() {
                   'Scrub, step, pause, and change speed freely',
                 ].map((item) => (
                   <li key={item} className="flex items-start gap-2.5 text-[#F5F7F5]">
-                    <CheckCircle2 size={17} className="mt-0.5 shrink-0 text-[#D4FF2B]" aria-hidden="true" />
+                    <CheckCircle2
+                      size={17}
+                      className="mt-0.5 shrink-0 text-[#D4FF2B]"
+                      aria-hidden="true"
+                    />
                     {item}
                   </li>
                 ))}
@@ -424,7 +467,11 @@ export function HomePage() {
                 className="group mt-7 inline-flex items-center gap-2 font-mono text-sm font-bold text-[#D4FF2B] transition hover:text-[#E2FF66]"
               >
                 Open the full Bubble Sort lesson
-                <ArrowRight size={16} className="transition-transform group-hover:translate-x-0.5" />
+                <ArrowRight
+                  size={15}
+                  className="transition-transform group-hover:translate-x-0.5"
+                  aria-hidden="true"
+                />
               </Link>
             </div>
 
@@ -451,7 +498,10 @@ export function HomePage() {
       </RevealBlock>
 
       {/* How it works */}
-      <section id="how-it-works" className="mx-auto w-full max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
+      <section
+        id="how-it-works"
+        className="mx-auto w-full max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20"
+      >
         <RevealBlock>
           <div className="mx-auto max-w-2xl text-center">
             <p className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-[#D4FF2B]">
@@ -462,14 +512,17 @@ export function HomePage() {
               <span className="font-editorial-italic text-[1.1em]">Visualise third.</span>
             </h2>
             <p className="mt-2 text-sm text-[#9AA39A]">
-              A repeatable loop that turns “I sort of get it” into “I could explain this to a friend.”
+              A repeatable loop that turns “I sort of get it” into “I could explain this to a
+              friend.”
             </p>
           </div>
         </RevealBlock>
 
         <div className="relative mt-10">
-          {/* Telemetry pulse connector on desktop */}
-          <div className="pointer-events-none absolute left-1/6 right-1/6 top-12 hidden md:grid md:grid-cols-2 md:gap-8" aria-hidden="true">
+          <div
+            className="pointer-events-none absolute left-1/6 right-1/6 top-12 hidden md:grid md:grid-cols-2 md:gap-8"
+            aria-hidden="true"
+          >
             <TelemetryPulseLine />
             <TelemetryPulseLine />
           </div>
@@ -512,9 +565,7 @@ export function HomePage() {
                     </div>
                   </div>
                   <h3 className="mt-4 text-base font-bold text-[#F5F7F5]">{item.title}</h3>
-                  <p className="mt-1.5 text-sm leading-relaxed text-[#9AA39A]">
-                    {item.copy}
-                  </p>
+                  <p className="mt-1.5 text-sm leading-relaxed text-[#9AA39A]">{item.copy}</p>
                 </SpotlightCard>
               </RevealBlock>
             ))}
@@ -523,7 +574,10 @@ export function HomePage() {
       </section>
 
       {/* Features */}
-      <section className="border-t border-white/[0.08] bg-[#101210]/40 py-16 backdrop-blur-md lg:py-20">
+      <section
+        id="features"
+        className="border-t border-white/[0.08] bg-[#101210]/40 py-16 backdrop-blur-md lg:py-20"
+      >
         <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
           <RevealBlock>
             <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
@@ -547,12 +601,8 @@ export function HomePage() {
                   <span className="grid h-9 w-9 place-items-center rounded-lg border border-white/[0.08] bg-white/[0.04] text-[#9AA39A] transition group-hover:border-[#D4FF2B]/35 group-hover:bg-[#D4FF2B]/10 group-hover:text-[#D4FF2B]">
                     <feature.icon size={17} aria-hidden="true" />
                   </span>
-                  <h3 className="mt-3.5 text-sm font-bold text-[#F5F7F5]">
-                    {feature.title}
-                  </h3>
-                  <p className="mt-1.5 text-xs leading-relaxed text-[#9AA39A]">
-                    {feature.copy}
-                  </p>
+                  <h3 className="mt-3.5 text-sm font-bold text-[#F5F7F5]">{feature.title}</h3>
+                  <p className="mt-1.5 text-xs leading-relaxed text-[#9AA39A]">{feature.copy}</p>
                 </SpotlightCard>
               </RevealBlock>
             ))}
@@ -562,7 +612,10 @@ export function HomePage() {
 
       {/* High-Contrast Acid-Lime Finale CTA */}
       <RevealBlock>
-        <section className="mx-auto w-full max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
+        <section
+          id="start-exploring"
+          className="mx-auto w-full max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20"
+        >
           <div className="relative overflow-hidden rounded-3xl bg-[#D4FF2B] px-6 py-12 text-center text-[#060706] shadow-[0_0_64px_rgba(212,255,43,0.18)] sm:px-12 lg:py-16">
             <div className="relative">
               <p className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-[#060706]/75">

@@ -136,7 +136,7 @@ function ErrorCard({
             {error.error_type}
           </span>
           {applied && (
-            <span className="inline-flex items-center gap-1 rounded-full border border-[#65A30D]/40 bg-[#1A3310]/60 px-2 py-1 font-mono text-[10px] font-bold text-[#D4FF2B]">
+            <span className="inline-flex items-center gap-1 rounded-full border border-[#65A30D]/40 bg-[#101210]/60 px-2 py-1 font-mono text-[10px] font-bold text-[#D4FF2B]">
               <CheckCircle2 size={10} aria-hidden="true" /> Applied
             </span>
           )}
@@ -181,7 +181,7 @@ function ErrorCard({
               {before || '(empty line)'}
             </pre>
           </div>
-          <div className="overflow-hidden rounded-xl border border-[#65A30D]/40 bg-[#1A3310]/45">
+          <div className="overflow-hidden rounded-xl border border-[#65A30D]/40 bg-[#101210]/45">
             <p className="border-b border-[#65A30D]/30 px-2.5 py-1 font-mono text-[9px] font-bold uppercase tracking-[0.14em] text-[#D4FF2B]">
               After
             </p>
@@ -367,7 +367,7 @@ export function AiHelpPanel({
           <div
             className={`rounded-2xl border p-3.5 ${
               success
-                ? 'border-[#65A30D]/40 bg-[#1A3310]/45'
+                ? 'border-[#65A30D]/40 bg-[#101210]/45'
                 : 'border-white/[0.08] bg-white/[0.03]'
             }`}
           >
@@ -437,7 +437,7 @@ export function AiHelpPanel({
               </div>
 
               {appliedFixes.size > 0 && (
-                <p className="rounded-xl border border-[#65A30D]/40 bg-[#1A3310]/45 px-3 py-2 text-[10px] leading-relaxed text-[#D4FF2B]">
+                <p className="rounded-xl border border-[#65A30D]/40 bg-[#101210]/45 px-3 py-2 text-[10px] leading-relaxed text-[#D4FF2B]">
                   Fix applied in the editor. Review the change, then press Run — AI output is never
                   executed automatically. Use Undo or Ctrl/Cmd+Z to revert.
                 </p>

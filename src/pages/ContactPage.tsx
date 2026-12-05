@@ -1,4 +1,4 @@
-import { CheckCircle2, Clock, Mail, MessageSquare, Send, Sparkles } from 'lucide-react';
+import { CheckCircle2, Clock, Mail, Send, Sparkles } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import {
   MagneticButton,
@@ -79,10 +79,10 @@ export function ContactPage() {
           aria-hidden="true"
         />
         <div className="relative mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
-          <span className="inline-flex items-center gap-2 rounded-full border border-[#D4FF2B]/30 bg-[#D4FF2B]/10 px-3 py-1.5 font-mono text-[11px] font-bold text-[#D4FF2B]">
-            <MessageSquare size={13} aria-hidden="true" /> We read everything
-          </span>
-          <h1 className="display-heading mt-4 max-w-2xl text-3xl font-extrabold text-[#F5F7F5] sm:text-4xl">
+          <p className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-[#D4FF2B]">
+            We read everything
+          </p>
+          <h1 className="display-heading mt-3 max-w-2xl text-3xl font-extrabold text-[#F5F7F5] sm:text-4xl">
             Questions, feedback, or a{' '}
             <span className="font-editorial-italic text-[1.1em]">language request?</span>
           </h1>
@@ -98,14 +98,14 @@ export function ContactPage() {
           <RevealBlock>
             <section className="obsidian-glass rounded-3xl p-6 shadow-2xl shadow-black/40 sm:p-8">
               {submitted && (
-                <div className="mb-6 flex items-start gap-3 rounded-2xl border border-[#65A30D]/40 bg-[#1A3310]/45 p-4">
+                <div className="mb-6 flex items-start gap-3 rounded-2xl border border-emerald-400/35 bg-emerald-400/10 p-4">
                   <CheckCircle2
                     size={20}
-                    className="mt-0.5 shrink-0 text-[#D4FF2B]"
+                    className="mt-0.5 shrink-0 text-emerald-300"
                     aria-hidden="true"
                   />
                   <div>
-                    <p className="text-sm font-bold text-[#D4FF2B]">
+                    <p className="text-sm font-bold text-emerald-300">
                       Thanks, {values.name.trim()} — your message passed validation.
                     </p>
                     <p className="mt-1 text-xs leading-relaxed text-[#9AA39A]">
@@ -258,7 +258,7 @@ export function ContactPage() {
 
             <RevealBlock delay={100}>
               <SpotlightCard className="rounded-2xl p-5">
-                <span className="grid h-9 w-9 place-items-center rounded-lg border border-[#65A30D]/40 bg-[#1A3310]/60 text-[#D4FF2B]">
+                <span className="grid h-9 w-9 place-items-center rounded-lg border border-[#65A30D]/40 bg-[#101210]/60 text-[#D4FF2B]">
                   <Clock size={17} aria-hidden="true" />
                 </span>
                 <h2 className="mt-3 text-sm font-bold text-[#F5F7F5]">Response time</h2>

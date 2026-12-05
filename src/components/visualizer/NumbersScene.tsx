@@ -1,4 +1,4 @@
-import type { GcdStep } from '../../lib/visualizers';
+﻿import type { GcdStep } from '../../lib/visualizers';
 
 export function NumbersScene({ step }: { step: GcdStep }) {
   const hasEquation = step.quotient !== undefined && step.remainder !== undefined;

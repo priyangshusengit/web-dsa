@@ -23,7 +23,7 @@ export const CATEGORY_STYLES: Record<CategoryId, CategoryStyle> = {
     icon: ArrowDownUp,
     label: 'Sorting',
     text: 'text-[#D4FF2B]',
-    chip: 'bg-[#D4FF2B]/10 text-[#D4FF2B] ring-[#D4FF2B]/25',
+    chip: 'bg-[#D4FF2B]/12 text-[#D4FF2B] ring-[#D4FF2B]/30',
     dot: 'bg-[#D4FF2B]',
     glow: 'from-[#D4FF2B]/15 to-[#65A30D]/5',
   },

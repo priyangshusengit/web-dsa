@@ -569,7 +569,7 @@ export function CompilerPage() {
         : { label: 'AI needs GEMINI_API_KEY', tone: 'neutral' as const };
 
   const chipStyles = {
-    good: 'border-[#65A30D]/40 bg-[#1A3310]/55 text-[#D4FF2B]',
+    good: 'border-emerald-400/35 bg-emerald-400/10 text-emerald-300',
     warn: 'border-amber-400/30 bg-amber-400/10 text-amber-300',
     neutral: 'border-white/[0.08] bg-white/[0.04] text-[#9AA39A]',
   };
@@ -701,14 +701,14 @@ export function CompilerPage() {
                 type="button"
                 onClick={() => void run()}
                 disabled={isRunning}
-                className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-[#D4FF2B] px-4 text-xs font-bold text-[#060706] shadow-[0_0_24px_rgba(212,255,43,0.22)] transition hover:bg-[#E2FF66] disabled:cursor-not-allowed disabled:opacity-60"
+                className="gloss-pill-lime inline-flex h-10 items-center gap-1.5 rounded-full px-5 text-xs font-bold text-[#060706] disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {isRunning ? (
                   <Loader2 size={14} className="animate-spin" aria-hidden="true" />
                 ) : (
                   <Play size={14} aria-hidden="true" />
                 )}
-                {isRunning ? 'Running…' : 'Run'}
+                {isRunning ? 'Running”¦' : 'Run'}
               </button>
               <button
                 type="button"
@@ -744,6 +744,16 @@ export function CompilerPage() {
             <span>Source and stdin limits are enforced by the backend.</span>
             <span>Your code is sent to a remote sandbox, never executed here.</span>
           </p>
+
+          {runError && (
+            <div
+              role="alert"
+              className="mt-3 flex items-start gap-2 rounded-xl border border-rose-400/30 bg-rose-400/10 px-3 py-2 text-xs text-rose-200"
+            >
+              <AlertTriangle size={14} className="mt-0.5 shrink-0 text-rose-300" aria-hidden="true" />
+              <span>{runError}</span>
+            </div>
+          )}
         </section>
 
         <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)]">
@@ -927,7 +937,7 @@ export function CompilerPage() {
                     <span
                       className={`rounded-full px-2 py-0.5 font-mono text-[9px] font-bold ${
                         entry.status === 'Success'
-                          ? 'border border-[#65A30D]/40 bg-[#1A3310]/60 text-[#D4FF2B]'
+                          ? 'border border-emerald-400/35 bg-emerald-400/10 text-emerald-300'
                           : entry.status === 'Time Limit Exceeded'
                             ? 'border border-amber-400/30 bg-amber-400/10 text-amber-300'
                             : 'border border-rose-400/30 bg-rose-400/10 text-rose-300'

@@ -6,6 +6,7 @@ import { LANGUAGES } from '../data/languages';
 import type { LanguageId } from '../data/types';
 import { Logo } from './Logo';
 import { MagneticLink } from './motion/ObsidianPrimitives';
+import { ScrollProgressBar } from './motion/SmoothScroll';
 
 const NAV_LINKS = [
   { to: '/', label: 'Home', end: true },
@@ -95,6 +96,8 @@ export function Navbar() {
           {open ? <X size={20} /> : <Menu size={20} />}
         </button>
       </div>
+
+      <ScrollProgressBar />
 
       {open && (
         <div

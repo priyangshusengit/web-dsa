@@ -43,7 +43,7 @@ export function SearchScene({ step }: { step: SearchStep }) {
 
           let cellClass = 'border-white/10 bg-white/[0.03] text-[#9AA39A]';
           if (inWindow) {
-            cellClass = 'border-[#65A30D]/45 bg-[#1A3310]/45 text-[#F5F7F5]';
+            cellClass = 'border-[#65A30D]/45 bg-[#101210]/45 text-[#F5F7F5]';
           }
           if (isEliminated) {
             cellClass = 'border-white/[0.04] bg-white/[0.01] text-[#687068]/50 line-through';

@@ -1,4 +1,4 @@
-import type { StackStep } from '../../lib/visualizers';
+﻿import type { StackStep } from '../../lib/visualizers';
 
 const ACTION_STYLES = {
   push: 'border-[#D4FF2B]/30 bg-[#D4FF2B]/15 text-[#D4FF2B]',

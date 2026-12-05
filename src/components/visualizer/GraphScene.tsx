@@ -1,4 +1,4 @@
-import { BFS_GRAPH, type GraphStep } from '../../lib/visualizers';
+﻿import { BFS_GRAPH, type GraphStep } from '../../lib/visualizers';
 
 export function GraphScene({ step }: { step: GraphStep }) {
   return (
@@ -42,7 +42,7 @@ export function GraphScene({ step }: { step: GraphStep }) {
           let ringClass = 'stroke-white/20';
 
           if (isVisited) {
-            circleClass = 'fill-[#1A3310]';
+            circleClass = 'fill-[#101210]';
             textClass = 'fill-[#D4FF2B]';
             ringClass = 'stroke-[#65A30D]';
           }

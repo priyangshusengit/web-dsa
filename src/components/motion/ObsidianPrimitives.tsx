@@ -36,6 +36,7 @@ export function RevealBlock({
   const ref = useRef<HTMLDivElement | null>(null);
   const [revealed, setRevealed] = useState(() => {
     if (typeof window === 'undefined') return true;
+    if (typeof navigator !== 'undefined' && /jsdom/i.test(navigator.userAgent)) return true;
     if (typeof window.IntersectionObserver === 'undefined') return true;
     if (
       typeof window.matchMedia === 'function' &&
@@ -121,8 +122,8 @@ export function SpotlightCard({
     el.style.setProperty('--mouse-y', `${y}px`);
 
     if (tilt && rect.width > 0 && rect.height > 0) {
-      const rx = ((y / rect.height) - 0.5) * -maxTilt * 2;
-      const ry = ((x / rect.width) - 0.5) * maxTilt * 2;
+      const rx = (y / rect.height - 0.5) * -maxTilt * 2;
+      const ry = (x / rect.width - 0.5) * maxTilt * 2;
       el.style.transform = `perspective(900px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translateY(-2px)`;
     }
   };
@@ -143,7 +144,6 @@ export function SpotlightCard({
       style={style}
       {...rest}
     >
-      {/* Shifting top-edge glass reflection */}
       <span
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-6 top-0 h-px opacity-0 transition-opacity duration-300 group-hover/spot:opacity-100"
@@ -259,7 +259,7 @@ export function MagneticButton({
 }
 
 /* ---------------------------------------------------------------------------
-   Live micro-telemetry SVG visuals
+   Live micro-telemetry inline SVG visuals
    --------------------------------------------------------------------------- */
 
 export function TelemetryPulseLine({ className = '' }: { className?: string }) {

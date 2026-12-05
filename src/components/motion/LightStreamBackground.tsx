@@ -18,7 +18,7 @@ const STRANDS: StrandConfig[] = [
     freq: 0.0024,
     speed: 0.34,
     phase: 0.4,
-    width: 110,
+    width: 112,
     color: '#1A3310',
     alpha: 0.48,
   },
@@ -104,7 +104,6 @@ export function LightStreamBackground() {
 
     resize();
 
-    // Cursor reactivity state with damped spring interpolation
     let targetMouseX = width * 0.55;
     let targetMouseY = height * 0.35;
     let currentMouseX = targetMouseX;
@@ -140,7 +139,6 @@ export function LightStreamBackground() {
       if (!ctx) return;
       const elapsed = prefersReducedMotion ? 0 : (now - startTime) * 0.001;
 
-      // Damped spring interpolation (lerp)
       currentMouseX += (targetMouseX - currentMouseX) * 0.045;
       currentMouseY += (targetMouseY - currentMouseY) * 0.045;
       currentScroll += (targetScroll - currentScroll) * 0.08;
@@ -148,10 +146,9 @@ export function LightStreamBackground() {
 
       ctx.clearRect(0, 0, width, height);
 
-      // Ambient top-right & mid-left deep emerald field
       const radialTop = ctx.createRadialGradient(
         width * 0.72,
-        height * 0.14 - (currentScroll * 0.08) % 240,
+        height * 0.14 - ((currentScroll * 0.08) % 240),
         0,
         width * 0.72,
         height * 0.14,
@@ -180,7 +177,6 @@ export function LightStreamBackground() {
           const harmonic1 = Math.sin(scrollPhase + elapsed * strand.speed + strand.phase);
           const harmonic2 = Math.cos(scrollPhase * 1.7 - elapsed * strand.speed * 0.6 + s);
 
-          // Gentle bend toward cursor Y neighborhood
           const distY = Math.abs(y - currentMouseY);
           const proximity = isCoarsePointer ? 0 : Math.max(0, 1 - distY / (height * 0.55));
           const bend = mouseInfluenceX * proximity * (0.65 + s * 0.1);

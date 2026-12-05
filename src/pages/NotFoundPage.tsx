@@ -1,4 +1,4 @@
-import { ArrowLeft, Compass } from 'lucide-react';
+﻿import { ArrowLeft, Compass } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { MagneticLink } from '../components/motion/ObsidianPrimitives';
 

@@ -1,4 +1,4 @@
-import type { RecursionStep } from '../../lib/visualizers';
+﻿import type { RecursionStep } from '../../lib/visualizers';
 
 export function RecursionScene({ step }: { step: RecursionStep }) {
   const frames = [...step.stack].reverse();
@@ -20,7 +20,7 @@ export function RecursionScene({ step }: { step: RecursionStep }) {
             const isTop = index === 0;
             const style =
               frame.phase === 'returned'
-                ? 'border-[#65A30D]/45 bg-[#1A3310]/45 text-[#D4FF2B]'
+                ? 'border-[#65A30D]/45 bg-[#101210]/45 text-[#D4FF2B]'
                 : frame.phase === 'waiting'
                   ? 'border-white/[0.08] bg-white/[0.03] text-[#9AA39A]'
                   : 'border-[#D4FF2B]/45 bg-[#D4FF2B]/12 text-[#F5F7F5] shadow-sm';

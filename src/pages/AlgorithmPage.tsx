@@ -187,7 +187,7 @@ export function AlgorithmPage() {
                   Play, pause, or step through the algorithm
                 </p>
               </div>
-              <span className="rounded-full border border-[#65A30D]/40 bg-[#1A3310]/60 px-2.5 py-1 font-mono text-[10px] font-bold text-[#D4FF2B]">
+              <span className="rounded-full border border-emerald-400/35 bg-emerald-400/10 px-2.5 py-1 font-mono text-[10px] font-bold text-emerald-300">
                 Interactive
               </span>
             </div>
@@ -454,7 +454,7 @@ export function AlgorithmPage() {
                 </h2>
                 <p className="mt-2 text-xs leading-relaxed text-[#9AA39A]">
                   Run the animation once at 1×. Then replay it at 0.5× and predict the next move
-                  before pressing “Next step”.
+                  before pressing “Next step”.
                 </p>
                 <button
                   type="button"

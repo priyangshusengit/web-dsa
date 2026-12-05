@@ -209,7 +209,10 @@ function CompilerEditorInner(
   }, [languageId, runKeymap, errorLines]);
 
   return (
-    <div className="h-[420px] overflow-hidden rounded-xl border border-white/[0.08] bg-[#080908] sm:h-[500px] lg:h-[560px]">
+    <div
+      data-lenis-prevent
+      className="h-[420px] overflow-hidden rounded-xl border border-white/[0.08] bg-[#080908] sm:h-[500px] lg:h-[560px]"
+    >
       <CodeMirror
         value={value}
         height="100%"

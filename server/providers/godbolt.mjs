@@ -25,9 +25,15 @@ const GODBOLT_COMPILERS = {
   haskell: 'ghc984',
 };
 
+function stripAnsi(value) {
+  return typeof value === 'string' ? value.replace(/\x1b\[[0-9;]*[a-zA-Z]/g, '') : '';
+}
+
 function joinStream(lines) {
   if (!Array.isArray(lines) || lines.length === 0) return '';
-  return `${lines.map((entry) => (typeof entry?.text === 'string' ? entry.text : '')).join('\n')}\n`;
+  return `${lines
+    .map((entry) => stripAnsi(typeof entry?.text === 'string' ? entry.text : ''))
+    .join('\n')}\n`;
 }
 
 function prepareSource(languageId, source) {
@@ -39,11 +45,71 @@ function prepareSource(languageId, source) {
   return source;
 }
 
+const SQL_RUNNER_TEMPLATE = (sqlSource) => `
+import { DatabaseSync } from 'node:sqlite';
+const db = new DatabaseSync(':memory:');
+const sql = ${JSON.stringify(sqlSource)};
+const statements = [];
+let current = '';
+let inSingle = false;
+let inDouble = false;
+let inLineComment = false;
+let inBlockComment = false;
+for (let i = 0; i < sql.length; i++) {
+  const ch = sql[i];
+  const next = sql[i + 1] ?? '';
+  if (inLineComment) {
+    current += ch;
+    if (ch === '\\n') inLineComment = false;
+    continue;
+  }
+  if (inBlockComment) {
+    current += ch;
+    if (ch === '*' && next === '/') {
+      current += '/';
+      i++;
+      inBlockComment = false;
+    }
+    continue;
+  }
+  if (!inSingle && !inDouble) {
+    if (ch === '-' && next === '-') { inLineComment = true; current += ch; continue; }
+    if (ch === '/' && next === '*') { inBlockComment = true; current += ch; continue; }
+    if (ch === ';') {
+      if (current.trim()) statements.push(current.trim());
+      current = '';
+      continue;
+    }
+  }
+  if (ch === "'" && !inDouble) {
+    if (inSingle && next === "'") { current += "''"; i++; continue; }
+    inSingle = !inSingle;
+  } else if (ch === '"' && !inSingle) {
+    inDouble = !inDouble;
+  }
+  current += ch;
+}
+if (current.trim()) statements.push(current.trim());
+for (const stmt of statements) {
+  const prepared = db.prepare(stmt);
+  const rows = prepared.all();
+  if (rows.length > 0) {
+    const cols = Object.keys(rows[0]);
+    console.log(cols.join(' | '));
+    console.log(cols.map((c) => '-'.repeat(c.length)).join('-+-'));
+    for (const row of rows) {
+      console.log(cols.map((c) => String(row[c] ?? 'NULL')).join(' | '));
+    }
+  }
+}
+`;
+
 async function runIsolatedNode({ language, source, stdin }) {
   const tempDir = await fs.mkdtemp(path.join(os.tmpdir(), 'codelearn-node-'));
-  const ext = language.id === 'typescript' ? '.ts' : '.js';
+  const ext = language.id === 'typescript' ? '.ts' : '.mjs';
   const entryFile = path.join(tempDir, `main${ext}`);
-  await fs.writeFile(entryFile, source, 'utf8');
+  const scriptContent = language.id === 'sql' ? SQL_RUNNER_TEMPLATE(source) : source;
+  await fs.writeFile(entryFile, scriptContent, 'utf8');
 
   const startedAt = performance.now();
 
@@ -79,12 +145,12 @@ async function runIsolatedNode({ language, source, stdin }) {
           normalizeResult({
             status,
             stdout,
-            stderr,
+            stderr: stripAnsi(stderr),
             compileOutput: '',
             exitCode,
             time: elapsedMs / 1000,
             memory: null,
-            provider: 'node-sandbox',
+            provider: language.id === 'sql' ? 'sqlite-sandbox' : 'node-sandbox',
           }),
         );
       };
@@ -115,7 +181,7 @@ async function runIsolatedNode({ language, source, stdin }) {
         finish(code);
       });
 
-      if (stdin) {
+      if (stdin && language.id !== 'sql') {
         child.stdin.write(stdin);
       }
       child.stdin.end();
@@ -126,14 +192,14 @@ async function runIsolatedNode({ language, source, stdin }) {
 }
 
 export async function runWithGodbolt({ language, source, stdin }) {
-  if (language.id === 'javascript' || language.id === 'typescript') {
+  if (language.id === 'javascript' || language.id === 'typescript' || language.id === 'sql') {
     return runIsolatedNode({ language, source, stdin });
   }
 
   const compilerId = GODBOLT_COMPILERS[language.id];
   if (!compilerId) {
     throw new SandboxError(
-      `${language.label} is not supported by the Godbolt sandbox provider yet. Switch EXECUTION_PROVIDER to piston (local Docker) or judge0, or choose Python, JavaScript, TypeScript, Java, C, C++, C#, Go, Rust, Ruby, Kotlin, Swift, Dart, Perl, or Haskell.`,
+      `${language.label} is not supported by the Godbolt sandbox provider yet. Choose Python, JavaScript, TypeScript, Java, C, C++, C#, Go, Rust, Ruby, Kotlin, Swift, Dart, Perl, Haskell, or SQL — or switch EXECUTION_PROVIDER to piston/judge0.`,
       { status: 400, code: 'UNSUPPORTED_LANGUAGE' },
     );
   }

@@ -76,7 +76,7 @@ export function CodeBlock({
   const displayName = filename ?? (languageMeta ? `example${languageMeta.extension}` : 'pseudocode.txt');
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-white/[0.08] bg-[#0B0D0B]/95 shadow-2xl shadow-black/50 backdrop-blur-xl">
+    <div className="obsidian-gloss overflow-hidden rounded-2xl">
       <div className="flex items-center gap-3 border-b border-white/[0.08] bg-white/[0.02] px-4 py-2.5">
         <div className="flex items-center gap-1.5" aria-hidden="true">
           <span className="h-2.5 w-2.5 rounded-full bg-white/20" />

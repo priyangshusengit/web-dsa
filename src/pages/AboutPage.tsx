@@ -5,7 +5,6 @@ import {
   Code2,
   Eye,
   Globe2,
-  Heart,
   Lightbulb,
   MousePointerClick,
   Sparkles,
@@ -62,16 +61,13 @@ export function AboutPage() {
         />
         <div className="relative mx-auto w-full max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
           <div className="max-w-3xl">
-            <span className="inline-flex items-center gap-2 rounded-full border border-[#D4FF2B]/30 bg-[#D4FF2B]/10 px-3 py-1.5 font-mono text-[11px] font-bold text-[#D4FF2B]">
-              <Heart size={13} aria-hidden="true" /> Our mission
-            </span>
-            <h1 className="display-heading mt-5 text-4xl font-extrabold text-[#F5F7F5] sm:text-5xl">
+            <h1 className="display-heading text-4xl font-extrabold text-[#F5F7F5] sm:text-5xl">
               We teach the{' '}
               <span className="font-editorial-italic text-[1.12em]">thinking</span>, not just the
               syntax.
             </h1>
             <p className="mt-5 max-w-2xl text-base leading-relaxed text-[#9AA39A]">
-              CodeLearn exists for the moment a beginner thinks, “I can see it now.” We pair
+              CodeLearn exists for the moment a beginner thinks, “I can see it now.” We pair
               plain-English explanations with real code and controllable animations, so algorithms
               stop feeling like magic and start feeling like logic.
             </p>
@@ -216,9 +212,9 @@ export function AboutPage() {
 
         <div className="mt-7 grid gap-5 lg:grid-cols-2">
           <RevealBlock>
-            <SpotlightCard className="h-full rounded-2xl border-[#65A30D]/40 bg-[#1A3310]/25 p-5">
+            <SpotlightCard className="h-full rounded-2xl border-emerald-400/30 bg-emerald-400/[0.04] p-5">
               <h3 className="flex items-center gap-2 text-sm font-extrabold text-[#F5F7F5]">
-                <CheckCircle2 size={16} className="text-[#D4FF2B]" aria-hidden="true" />
+                <CheckCircle2 size={16} className="text-emerald-400" aria-hidden="true" />
                 Available now
               </h3>
               <div className="mt-4 flex flex-wrap gap-2">

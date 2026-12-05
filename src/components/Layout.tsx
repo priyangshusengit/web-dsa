@@ -3,6 +3,7 @@ import { ErrorBoundary } from './ErrorBoundary';
 import { Footer } from './Footer';
 import { CursorAura } from './motion/CursorAura';
 import { LightStreamBackground } from './motion/LightStreamBackground';
+import { LimeRingIntro } from './motion/LimeRingIntro';
 import { Navbar } from './Navbar';
 
 export function Layout() {
@@ -10,11 +11,16 @@ export function Layout() {
 
   return (
     <div className="relative flex min-h-screen flex-col bg-[#060706] text-[#9AA39A]">
+      <LimeRingIntro />
       <LightStreamBackground />
       <CursorAura />
       <div
         aria-hidden="true"
-        className="film-grain-overlay pointer-events-none fixed inset-0 z-[2]"
+        className="obsidian-vignette pointer-events-none fixed inset-0 z-[2]"
+      />
+      <div
+        aria-hidden="true"
+        className="film-grain-overlay pointer-events-none fixed inset-0 z-[3]"
       />
 
       <a

@@ -1,6 +1,8 @@
+import { useLenis } from 'lenis/react';
 import { lazy, Suspense, useEffect } from 'react';
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { Layout } from './components/Layout';
+import { SmoothScrollProvider } from './components/motion/SmoothScroll';
 import { LanguageProvider } from './context/LanguageContext';
 import { AboutPage } from './pages/AboutPage';
 import { AlgorithmPage } from './pages/AlgorithmPage';
@@ -8,6 +10,7 @@ import { ContactPage } from './pages/ContactPage';
 import { ExplorePage } from './pages/ExplorePage';
 import { HomePage } from './pages/HomePage';
 import { NotFoundPage } from './pages/NotFoundPage';
+import { WorkflowPage } from './pages/WorkflowPage';
 
 // CodeMirror is only needed on the compiler route. Lazy-load it so the lesson
 // pages stay small and fast on first paint.
@@ -37,17 +40,26 @@ function CompilerRoute() {
 
 function ScrollToTop() {
   const { pathname, hash } = useLocation();
+  const lenis = useLenis();
 
   useEffect(() => {
     if (hash) {
       const target = document.getElementById(hash.slice(1));
       if (target) {
-        target.scrollIntoView({ behavior: 'smooth' });
+        if (lenis) {
+          lenis.scrollTo(target, { offset: -76 });
+        } else {
+          target.scrollIntoView({ behavior: 'smooth' });
+        }
         return;
       }
     }
-    window.scrollTo(0, 0);
-  }, [pathname, hash]);
+    if (lenis) {
+      lenis.scrollTo(0, { immediate: true });
+    } else {
+      window.scrollTo(0, 0);
+    }
+  }, [pathname, hash, lenis]);
 
   return null;
 }
@@ -62,6 +74,7 @@ export function AppRoutes() {
         <Route path="algorithms/:id" element={<AlgorithmPage />} />
         <Route path="about" element={<AboutPage />} />
         <Route path="contact" element={<ContactPage />} />
+        <Route path="workflow" element={<WorkflowPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>
@@ -70,11 +83,13 @@ export function AppRoutes() {
 
 export default function App() {
   return (
-    <LanguageProvider>
-      <BrowserRouter>
-        <ScrollToTop />
-        <AppRoutes />
-      </BrowserRouter>
-    </LanguageProvider>
+    <SmoothScrollProvider>
+      <LanguageProvider>
+        <BrowserRouter>
+          <ScrollToTop />
+          <AppRoutes />
+        </BrowserRouter>
+      </LanguageProvider>
+    </SmoothScrollProvider>
   );
 }

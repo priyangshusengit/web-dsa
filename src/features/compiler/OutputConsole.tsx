@@ -32,7 +32,7 @@ interface OutputConsoleProps {
 const STATUS_STYLES: Record<RunStatus, string> = {
   Idle: 'border-white/[0.08] bg-white/[0.04] text-[#9AA39A]',
   'Running...': 'border-[#D4FF2B]/30 bg-[#D4FF2B]/10 text-[#D4FF2B]',
-  Success: 'border-[#65A30D]/40 bg-[#1A3310]/60 text-[#D4FF2B]',
+  Success: 'border-emerald-400/35 bg-emerald-400/10 text-emerald-300',
   'Compile Error': 'border-rose-400/30 bg-rose-400/10 text-rose-300',
   'Runtime Error': 'border-rose-400/30 bg-rose-400/10 text-rose-300',
   'Time Limit Exceeded': 'border-amber-400/30 bg-amber-400/10 text-amber-300',
@@ -205,7 +205,7 @@ export function OutputConsole({
                   {status === 'Success'
                     ? 'The program finished with no output'
                     : status === 'Running...'
-                      ? 'Running your program…'
+                      ? 'Running your program”¦'
                       : 'Run your code to see output here'}
                 </p>
                 <p className="mt-1 max-w-xs text-[11px] leading-relaxed text-[#687068]">
@@ -234,7 +234,7 @@ export function OutputConsole({
             )}
 
             {status === 'Success' && !runError && (
-              <div className="rounded-xl border border-[#65A30D]/40 bg-[#1A3310]/40 p-4 text-sm text-[#D4FF2B]">
+              <div className="rounded-xl border border-emerald-400/30 bg-emerald-400/10 p-4 text-sm text-emerald-300">
                 <p className="flex items-center gap-2 font-bold">
                   <CheckCircle2 size={16} aria-hidden="true" /> No compile or runtime errors
                 </p>
@@ -316,7 +316,7 @@ export function OutputConsole({
                   <AlertCircle size={18} aria-hidden="true" />
                 </span>
                 <p className="mt-3 text-xs font-bold text-[#F5F7F5]">
-                  {status === 'Running...' ? 'Checking your program…' : 'No errors to show yet'}
+                  {status === 'Running...' ? 'Checking your program”¦' : 'No errors to show yet'}
                 </p>
                 <p className="mt-1 max-w-xs text-[11px] leading-relaxed text-[#687068]">
                   Run your code and any compiler or runtime error will appear here with a link to
