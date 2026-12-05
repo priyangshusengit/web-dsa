@@ -100,7 +100,7 @@ export function HomePage() {
         />
 
         <div className="relative mx-auto grid w-full max-w-7xl items-center gap-14 px-4 pb-16 pt-14 sm:px-6 lg:grid-cols-[1.05fr_0.95fr] lg:gap-12 lg:px-8 lg:pb-24 lg:pt-20">
-          <div className="animate-fade-up">
+          <div className="animate-fade-up min-w-0">
             <span className="inline-flex items-center gap-2 rounded-full border border-white/[0.08] bg-[#101210]/80 px-3 py-1.5 font-mono text-[11px] font-bold text-[#F5F7F5] backdrop-blur-md">
               <Sparkles size={13} className="text-[#D4FF2B]" aria-hidden="true" />
               Interactive algorithm lessons
@@ -182,7 +182,8 @@ export function HomePage() {
           </div>
 
           {/* Hero editor preview */}
-          <div className="relative mx-auto w-full max-w-lg animate-fade-up lg:mx-0" style={{ animationDelay: '120ms' }}>
+          <div className="relative mx-auto w-full min-w-0 max-w-lg animate-fade-up lg:mx-0 lg:pl-16" style={{ animationDelay: '120ms' }}>
+            <div className="relative">
             <div
               className="pointer-events-none absolute -inset-5 rounded-[2.2rem] bg-gradient-to-tr from-[#D4FF2B]/15 via-[#65A30D]/10 to-[#1A3310]/25 blur-2xl"
               aria-hidden="true"
@@ -272,7 +273,7 @@ export function HomePage() {
               </div>
             </SpotlightCard>
 
-            <div className="obsidian-glass absolute -left-5 top-24 hidden max-w-[190px] items-start gap-2.5 rounded-2xl p-3 shadow-2xl shadow-black/60 md:flex">
+            <div className="obsidian-glass absolute -left-24 top-40 z-20 hidden max-w-[190px] items-start gap-2.5 rounded-2xl p-3 shadow-2xl shadow-black/60 lg:flex">
               <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-[#D4FF2B]/15 text-[#D4FF2B]">
                 <Gauge size={14} />
               </span>
@@ -286,7 +287,7 @@ export function HomePage() {
               </div>
             </div>
 
-            <div className="obsidian-glass absolute -bottom-5 -right-3 hidden items-center gap-2.5 rounded-2xl p-3 shadow-2xl shadow-black/60 md:flex">
+            <div className="obsidian-glass absolute -bottom-5 -right-3 z-20 hidden items-center gap-2.5 rounded-2xl p-3 shadow-2xl shadow-black/60 md:flex">
               <span className="grid h-7 w-7 place-items-center rounded-lg bg-[#D4FF2B]/15 text-[#D4FF2B]">
                 <CheckCircle2 size={14} />
               </span>
@@ -296,6 +297,7 @@ export function HomePage() {
                 </p>
                 <p className="font-mono text-[9px] text-[#687068]">across 7 languages</p>
               </div>
+            </div>
             </div>
           </div>
         </div>

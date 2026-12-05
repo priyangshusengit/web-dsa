@@ -1,8 +1,7 @@
-import { ArrowRight, ChevronDown, Globe2, Menu, Moon, Sun, X } from 'lucide-react';
+import { ArrowRight, ChevronDown, Globe2, Menu, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { useLanguage } from '../context/LanguageContext';
-import { useTheme } from '../context/ThemeContext';
 import { LANGUAGES } from '../data/languages';
 import type { LanguageId } from '../data/types';
 import { Logo } from './Logo';
@@ -18,7 +17,6 @@ const NAV_LINKS = [
 
 export function Navbar() {
   const [open, setOpen] = useState(false);
-  const { theme, toggleTheme } = useTheme();
   const { language, setLanguage } = useLanguage();
   const location = useLocation();
 
@@ -50,7 +48,7 @@ export function Navbar() {
           ))}
         </nav>
 
-        <div className="hidden items-center gap-2 lg:flex">
+        <div className="hidden items-center gap-2.5 lg:flex">
           <div className="relative">
             <Globe2
               size={15}
@@ -76,16 +74,6 @@ export function Navbar() {
               aria-hidden="true"
             />
           </div>
-
-          <button
-            type="button"
-            onClick={toggleTheme}
-            className="grid h-9 w-9 place-items-center rounded-lg border border-white/[0.08] bg-[#101210]/80 text-[#9AA39A] transition hover:border-[#D4FF2B]/35 hover:text-[#D4FF2B]"
-            aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-            title={theme === 'dark' ? 'Obsidian mode' : 'Classic toggle'}
-          >
-            {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
-          </button>
 
           <MagneticLink
             to="/explore"
@@ -132,8 +120,8 @@ export function Navbar() {
               </NavLink>
             ))}
           </nav>
-          <div className="mt-4 flex items-center gap-2">
-            <div className="relative flex-1">
+          <div className="mt-4">
+            <div className="relative">
               <Globe2
                 size={15}
                 className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-[#687068]"
@@ -158,14 +146,6 @@ export function Navbar() {
                 aria-hidden="true"
               />
             </div>
-            <button
-              type="button"
-              onClick={toggleTheme}
-              className="grid h-10 w-10 place-items-center rounded-lg border border-white/[0.08] bg-[#101210] text-[#9AA39A]"
-              aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-            >
-              {theme === 'dark' ? <Sun size={17} /> : <Moon size={17} />}
-            </button>
           </div>
           <Link
             to="/explore"

@@ -23,7 +23,6 @@ import {
   useRef,
   type Ref,
 } from 'react';
-import { useTheme } from '../../context/ThemeContext';
 import type { CompilerLanguageId } from './types';
 
 const errorLineDecoration = Decoration.line({ class: 'cm-error-line' });
@@ -114,7 +113,6 @@ function CompilerEditorInner(
   { value, languageId, errorLines, onChange, onRun }: CompilerEditorProps,
   ref: Ref<CompilerEditorHandle>,
 ) {
-  const { theme } = useTheme();
   const viewRef = useRef<EditorView | null>(null);
   const onRunRef = useRef(onRun);
 
