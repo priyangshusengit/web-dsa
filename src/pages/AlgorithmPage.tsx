@@ -22,6 +22,12 @@ import { AlgorithmCard } from '../components/AlgorithmCard';
 import { CATEGORY_STYLES, CategoryIcon } from '../components/CategoryIcon';
 import { CodeBlock } from '../components/CodeBlock';
 import { CodeCoachPanel } from '../components/CodeCoachPanel';
+import {
+  MagneticAnchor,
+  RevealBlock,
+  SpotlightCard,
+  TelemetryRadialGauge,
+} from '../components/motion/ObsidianPrimitives';
 import { AlgorithmVisualizer } from '../components/visualizer/AlgorithmVisualizer';
 import { useLanguage } from '../context/LanguageContext';
 import { getLanguage } from '../data/languages';
@@ -35,12 +41,9 @@ import {
 import { NotFoundPage } from './NotFoundPage';
 
 const DIFFICULTY_STYLES = {
-  Beginner:
-    'bg-emerald-50 text-emerald-700 ring-emerald-200/70 dark:bg-emerald-400/10 dark:text-emerald-300 dark:ring-emerald-400/20',
-  Intermediate:
-    'bg-amber-50 text-amber-700 ring-amber-200/70 dark:bg-amber-400/10 dark:text-amber-300 dark:ring-amber-400/20',
-  Advanced:
-    'bg-rose-50 text-rose-700 ring-rose-200/70 dark:bg-rose-400/10 dark:text-rose-300 dark:ring-rose-400/20',
+  Beginner: 'border-[#D4FF2B]/30 bg-[#D4FF2B]/10 text-[#D4FF2B]',
+  Intermediate: 'border-amber-400/30 bg-amber-400/10 text-amber-300',
+  Advanced: 'border-rose-400/30 bg-rose-400/10 text-rose-300',
 };
 
 export function AlgorithmPage() {
@@ -72,40 +75,40 @@ export function AlgorithmPage() {
 
   return (
     <div>
-      <section className="relative overflow-hidden border-b border-slate-200 bg-white/60 dark:border-white/10 dark:bg-white/[0.02]">
+      <section className="relative overflow-hidden border-b border-white/[0.08] bg-[#060706]/60 backdrop-blur-md">
         <div className="pointer-events-none absolute inset-0 bg-grid" aria-hidden="true" />
         <div
-          className="pointer-events-none absolute -right-20 -top-20 h-72 w-72 rounded-full bg-indigo-400/15 blur-3xl dark:bg-indigo-600/10"
+          className="pointer-events-none absolute -right-20 -top-20 h-72 w-72 rounded-full bg-[#D4FF2B]/10 blur-3xl"
           aria-hidden="true"
         />
 
         <div className="relative mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8 lg:py-10">
-          <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-400 dark:text-slate-500">
-            <Link to="/explore" className="transition hover:text-indigo-600 dark:hover:text-indigo-300">
+          <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 font-mono text-[11px] font-semibold text-[#687068]">
+            <Link to="/explore" className="transition hover:text-[#D4FF2B]">
               Library
             </Link>
             <ChevronRight size={12} aria-hidden="true" />
             <Link
               to={`/explore?category=${algorithm.category}`}
-              className="transition hover:text-indigo-600 dark:hover:text-indigo-300"
+              className="transition hover:text-[#D4FF2B]"
             >
               {category.label}
             </Link>
             <ChevronRight size={12} aria-hidden="true" />
-            <span className="text-slate-600 dark:text-slate-300">{algorithm.title}</span>
+            <span className="text-[#F5F7F5]">{algorithm.title}</span>
           </nav>
 
           {compilerState?.fromCompiler && (
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-indigo-200/70 bg-indigo-50/70 px-3 py-2 dark:border-indigo-400/20 dark:bg-indigo-400/10">
-              <p className="flex items-center gap-1.5 text-[11px] font-medium text-indigo-900/80 dark:text-indigo-100/80">
-                <Sparkles size={13} className="shrink-0 text-indigo-500" aria-hidden="true" />
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#D4FF2B]/25 bg-[#D4FF2B]/[0.07] px-3 py-2">
+              <p className="flex items-center gap-1.5 text-[11px] font-medium text-[#F5F7F5]">
+                <Sparkles size={13} className="shrink-0 text-[#D4FF2B]" aria-hidden="true" />
                 Opened from your Compiler run. This lesson animates the algorithm detected in that
                 code.
               </p>
               <Link
                 to="/compiler"
                 state={{ code: compilerState.code, language: compilerState.language }}
-                className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-white px-2.5 py-1.5 text-[10px] font-bold text-indigo-700 shadow-sm ring-1 ring-inset ring-indigo-200 transition hover:bg-indigo-50 dark:bg-white/10 dark:text-indigo-200 dark:ring-indigo-400/20"
+                className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-[#D4FF2B] px-2.5 py-1.5 text-[10px] font-bold text-[#060706] transition hover:bg-[#E2FF66]"
               >
                 <Terminal size={11} aria-hidden="true" /> Back to my code
               </Link>
@@ -122,47 +125,47 @@ export function AlgorithmPage() {
                   {category.label}
                 </span>
                 <span
-                  className={`rounded-full px-2.5 py-1 text-[10px] font-bold ring-1 ring-inset ${DIFFICULTY_STYLES[algorithm.difficulty]}`}
+                  className={`rounded-full border px-2.5 py-1 font-mono text-[10px] font-bold ${DIFFICULTY_STYLES[algorithm.difficulty]}`}
                 >
                   {algorithm.difficulty}
                 </span>
-                <span className="inline-flex items-center gap-1 rounded-full bg-indigo-50 px-2.5 py-1 text-[10px] font-bold text-indigo-700 ring-1 ring-inset ring-indigo-200/70 dark:bg-indigo-400/10 dark:text-indigo-300 dark:ring-indigo-400/20">
+                <span className="inline-flex items-center gap-1 rounded-full border border-[#D4FF2B]/30 bg-[#D4FF2B]/10 px-2.5 py-1 font-mono text-[10px] font-bold text-[#D4FF2B]">
                   <Sparkles size={11} aria-hidden="true" /> Animated lesson
                 </span>
               </div>
 
-              <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl lg:text-5xl dark:text-white">
+              <h1 className="display-heading mt-3 text-3xl font-extrabold text-[#F5F7F5] sm:text-4xl lg:text-5xl">
                 {algorithm.title}
               </h1>
-              <p className="mt-3 text-sm leading-relaxed text-slate-600 sm:text-base dark:text-slate-400">
+              <p className="mt-3 text-sm leading-relaxed text-[#9AA39A] sm:text-base">
                 {algorithm.summary}
               </p>
 
               <div className="mt-5 flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-slate-600 shadow-sm dark:border-white/10 dark:bg-white/5 dark:text-slate-300">
-                  <Clock size={12} className="text-indigo-500" aria-hidden="true" />
+                <span className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.08] bg-[#101210]/80 px-2.5 py-1.5 font-mono text-[11px] font-semibold text-[#F5F7F5]">
+                  <Clock size={12} className="text-[#D4FF2B]" aria-hidden="true" />
                   Average {algorithm.complexity.average}
                 </span>
-                <span className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-slate-600 shadow-sm dark:border-white/10 dark:bg-white/5 dark:text-slate-300">
-                  <HardDrive size={12} className="text-emerald-500" aria-hidden="true" />
+                <span className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.08] bg-[#101210]/80 px-2.5 py-1.5 font-mono text-[11px] font-semibold text-[#F5F7F5]">
+                  <HardDrive size={12} className="text-[#65A30D]" aria-hidden="true" />
                   Space {algorithm.complexity.space}
                 </span>
-                <span className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-slate-600 shadow-sm dark:border-white/10 dark:bg-white/5 dark:text-slate-300">
-                  <Languages size={12} className="text-violet-500" aria-hidden="true" />
+                <span className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.08] bg-[#101210]/80 px-2.5 py-1.5 font-mono text-[11px] font-semibold text-[#F5F7F5]">
+                  <Languages size={12} className="text-[#D4FF2B]" aria-hidden="true" />
                   {supported.length} languages with full code
                 </span>
-                <a
+                <MagneticAnchor
                   href="#lab"
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-2.5 py-1.5 text-[11px] font-bold text-white shadow-sm transition hover:bg-slate-800 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-100"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#D4FF2B] px-3 py-1.5 text-[11px] font-bold text-[#060706] shadow-[0_0_20px_rgba(212,255,43,0.2)] transition-colors hover:bg-[#E2FF66]"
                 >
                   <PlayCircle size={12} aria-hidden="true" /> Jump to animation
-                </a>
+                </MagneticAnchor>
               </div>
             </div>
 
             <Link
               to="/explore"
-              className="inline-flex shrink-0 items-center gap-1.5 self-start rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-600 shadow-sm transition hover:border-slate-300 hover:text-slate-900 dark:border-white/10 dark:bg-white/5 dark:text-slate-300 dark:hover:text-white lg:self-end"
+              className="inline-flex shrink-0 items-center gap-1.5 self-start rounded-lg border border-white/[0.08] bg-[#101210]/80 px-3 py-2 text-xs font-bold text-[#9AA39A] transition hover:border-[#D4FF2B]/35 hover:text-[#F5F7F5] lg:self-end"
             >
               <ArrowLeft size={14} /> Back to library
             </Link>
@@ -173,28 +176,28 @@ export function AlgorithmPage() {
       <div className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8 lg:py-10">
         {/* Lab: visualiser + code */}
         <div id="lab" className="grid scroll-mt-24 gap-5 lg:grid-cols-2">
-          <section className="flex min-w-0 flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm dark:border-white/10 dark:bg-white/[0.03]">
-            <div className="flex items-center justify-between gap-3 border-b border-slate-200/80 px-5 py-4 dark:border-white/10">
+          <section className="obsidian-glass flex min-w-0 flex-col overflow-hidden rounded-3xl shadow-2xl shadow-black/40">
+            <div className="flex items-center justify-between gap-3 border-b border-white/[0.08] px-5 py-4">
               <div>
-                <h2 className="flex items-center gap-2 text-sm font-extrabold text-slate-900 dark:text-white">
-                  <PlayCircle size={16} className="text-indigo-500" aria-hidden="true" />
+                <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#F5F7F5]">
+                  <PlayCircle size={16} className="text-[#D4FF2B]" aria-hidden="true" />
                   Live visualiser
                 </h2>
-                <p className="mt-0.5 text-[11px] text-slate-400 dark:text-slate-500">
+                <p className="mt-0.5 font-mono text-[11px] text-[#687068]">
                   Play, pause, or step through the algorithm
                 </p>
               </div>
-              <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-[10px] font-bold text-emerald-700 ring-1 ring-inset ring-emerald-200/70 dark:bg-emerald-400/10 dark:text-emerald-300 dark:ring-emerald-400/20">
+              <span className="rounded-full border border-[#65A30D]/40 bg-[#1A3310]/60 px-2.5 py-1 font-mono text-[10px] font-bold text-[#D4FF2B]">
                 Interactive
               </span>
             </div>
             <AlgorithmVisualizer algorithm={algorithm} />
           </section>
 
-          <section className="flex min-w-0 flex-col rounded-3xl border border-slate-200 bg-white p-4 shadow-sm dark:border-white/10 dark:bg-white/[0.03] sm:p-5">
+          <section className="obsidian-glass flex min-w-0 flex-col rounded-3xl p-4 shadow-2xl shadow-black/40 sm:p-5">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
               <div
-                className="inline-flex rounded-lg bg-slate-100 p-1 dark:bg-white/5"
+                className="inline-flex rounded-lg border border-white/[0.08] bg-[#060706]/80 p-1"
                 role="tablist"
                 aria-label="Code or pseudocode"
               >
@@ -205,8 +208,8 @@ export function AlgorithmPage() {
                   onClick={() => setTab('code')}
                   className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-[11px] font-bold transition ${
                     tab === 'code'
-                      ? 'bg-white text-slate-900 shadow-sm dark:bg-white/10 dark:text-white'
-                      : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
+                      ? 'bg-[#D4FF2B] text-[#060706]'
+                      : 'text-[#9AA39A] hover:text-[#F5F7F5]'
                   }`}
                 >
                   <Code2 size={13} aria-hidden="true" /> Code
@@ -218,8 +221,8 @@ export function AlgorithmPage() {
                   onClick={() => setTab('pseudocode')}
                   className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-[11px] font-bold transition ${
                     tab === 'pseudocode'
-                      ? 'bg-white text-slate-900 shadow-sm dark:bg-white/10 dark:text-white'
-                      : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
+                      ? 'bg-[#D4FF2B] text-[#060706]'
+                      : 'text-[#9AA39A] hover:text-[#F5F7F5]'
                   }`}
                 >
                   <ListOrdered size={13} aria-hidden="true" /> Pseudocode
@@ -228,13 +231,13 @@ export function AlgorithmPage() {
               <div className="flex flex-wrap items-center gap-2">
                 <Link
                   to="/about#roadmap"
-                  className="inline-flex items-center gap-1 text-[10px] font-bold text-indigo-600 hover:text-indigo-700 dark:text-indigo-300"
+                  className="inline-flex items-center gap-1 font-mono text-[10px] font-bold text-[#D4FF2B] hover:text-[#E2FF66]"
                 >
                   {supported.length} of 20 languages <ArrowRight size={11} aria-hidden="true" />
                 </Link>
                 <Link
                   to={`/compiler?algorithm=${algorithm.id}&language=${activeLanguageId}`}
-                  className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2 py-1 text-[10px] font-bold text-slate-600 transition hover:border-indigo-300 hover:text-indigo-700 dark:border-white/10 dark:bg-white/5 dark:text-slate-300 dark:hover:text-indigo-200"
+                  className="inline-flex items-center gap-1 rounded-lg border border-white/[0.08] bg-white/[0.04] px-2 py-1 font-mono text-[10px] font-bold text-[#F5F7F5] transition hover:border-[#D4FF2B]/35 hover:text-[#D4FF2B]"
                 >
                   <Terminal size={11} aria-hidden="true" /> Open in Compiler
                 </Link>
@@ -244,7 +247,7 @@ export function AlgorithmPage() {
             {tab === 'code' && (
               <>
                 {!isSupported && (
-                  <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-[11px] font-medium text-amber-800 dark:border-amber-400/20 dark:bg-amber-400/10 dark:text-amber-200">
+                  <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-400/25 bg-amber-400/10 px-3 py-2 text-[11px] font-medium text-amber-200">
                     <span>
                       <strong>{selectedLanguage.name}</strong> code is on the roadmap. Showing{' '}
                       <strong>{activeLanguage.name}</strong> for this lesson.
@@ -264,15 +267,15 @@ export function AlgorithmPage() {
                         type="button"
                         onClick={() => setLanguage(item.id)}
                         aria-pressed={active}
-                        className={`inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-[10px] font-bold ring-1 ring-inset transition ${
+                        className={`inline-flex items-center gap-1.5 rounded-lg border px-2 py-1.5 font-mono text-[10px] font-bold transition ${
                           active
-                            ? 'bg-slate-900 text-white ring-slate-900 dark:bg-white dark:text-slate-900 dark:ring-white'
-                            : 'bg-white text-slate-600 ring-slate-200 hover:border-slate-300 hover:bg-slate-50 dark:bg-white/5 dark:text-slate-300 dark:ring-white/10 dark:hover:bg-white/10'
+                            ? 'border-[#D4FF2B] bg-[#D4FF2B] text-[#060706]'
+                            : 'border-white/[0.08] bg-white/[0.03] text-[#9AA39A] hover:border-white/20 hover:text-[#F5F7F5]'
                         }`}
                       >
                         <span
                           className="h-1.5 w-1.5 rounded-full"
-                          style={{ backgroundColor: active ? 'currentColor' : item.color }}
+                          style={{ backgroundColor: active ? '#060706' : item.color }}
                           aria-hidden="true"
                         />
                         {item.name}
@@ -295,7 +298,7 @@ export function AlgorithmPage() {
               label={`${algorithm.title} ${tab === 'code' ? activeLanguage.name : 'pseudocode'}`}
             />
 
-            <p className="mt-2.5 text-[10px] leading-relaxed text-slate-400 dark:text-slate-500">
+            <p className="mt-2.5 text-[10px] leading-relaxed text-[#687068]">
               {tab === 'code'
                 ? 'Click a highlighted line or a note below the code to connect each statement with the idea.'
                 : 'Pseudocode removes language syntax so you can focus on the algorithm itself.'}
@@ -303,174 +306,193 @@ export function AlgorithmPage() {
           </section>
         </div>
 
-        <div className="mt-6">
+        <RevealBlock className="mt-6">
           <CodeCoachPanel
             algorithm={algorithm}
             languageId={activeLanguageId}
             code={tab === 'code' ? implementation?.code ?? algorithm.pseudocode : algorithm.pseudocode}
           />
-        </div>
+        </RevealBlock>
 
         {/* Explanation */}
         <div className="mt-6 grid gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
           <div className="space-y-5">
-            <article className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-white/10 dark:bg-white/[0.03]">
-              <h2 className="flex items-center gap-2 text-lg font-extrabold text-slate-900 dark:text-white">
-                <BookOpen size={18} className="text-indigo-500" aria-hidden="true" />
-                The idea in plain English
-              </h2>
-              <p className="mt-3 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
-                {algorithm.howItWorks}
-              </p>
-              <div className="mt-5 rounded-2xl border border-indigo-200/70 bg-indigo-50/60 p-4 dark:border-indigo-400/20 dark:bg-indigo-400/10">
-                <p className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-indigo-600 dark:text-indigo-300">
-                  <Lightbulb size={13} aria-hidden="true" /> Everyday analogy
+            <RevealBlock>
+              <article className="obsidian-spotlight rounded-3xl p-6 shadow-lg shadow-black/40">
+                <h2 className="flex items-center gap-2 text-lg font-extrabold text-[#F5F7F5]">
+                  <BookOpen size={18} className="text-[#D4FF2B]" aria-hidden="true" />
+                  The idea in plain English
+                </h2>
+                <p className="mt-3 text-sm leading-relaxed text-[#9AA39A]">
+                  {algorithm.howItWorks}
                 </p>
-                <p className="mt-2 text-sm leading-relaxed text-indigo-900/80 dark:text-indigo-100/80">
-                  {algorithm.analogy}
-                </p>
-              </div>
-            </article>
+                <div className="mt-5 rounded-2xl border border-[#D4FF2B]/25 bg-[#D4FF2B]/[0.06] p-4">
+                  <p className="flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-[#D4FF2B]">
+                    <Lightbulb size={13} aria-hidden="true" /> Everyday analogy
+                  </p>
+                  <p className="mt-2 text-sm leading-relaxed text-[#F5F7F5]">
+                    {algorithm.analogy}
+                  </p>
+                </div>
+              </article>
+            </RevealBlock>
 
-            <article className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-white/10 dark:bg-white/[0.03]">
-              <h2 className="flex items-center gap-2 text-lg font-extrabold text-slate-900 dark:text-white">
-                <ListOrdered size={18} className="text-indigo-500" aria-hidden="true" />
-                Step by step
-              </h2>
-              <ol className="mt-4 space-y-3">
-                {algorithm.steps.map((step, index) => (
-                  <li key={step} className="flex items-start gap-3">
-                    <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-indigo-50 text-[10px] font-extrabold text-indigo-600 ring-1 ring-inset ring-indigo-200/70 dark:bg-indigo-400/10 dark:text-indigo-300 dark:ring-indigo-400/20">
-                      {index + 1}
-                    </span>
-                    <p className="pt-0.5 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
-                      {step}
-                    </p>
-                  </li>
-                ))}
-              </ol>
-            </article>
+            <RevealBlock delay={60}>
+              <article className="obsidian-spotlight rounded-3xl p-6 shadow-lg shadow-black/40">
+                <h2 className="flex items-center gap-2 text-lg font-extrabold text-[#F5F7F5]">
+                  <ListOrdered size={18} className="text-[#D4FF2B]" aria-hidden="true" />
+                  Step by step
+                </h2>
+                <ol className="mt-4 space-y-3">
+                  {algorithm.steps.map((step, index) => (
+                    <li key={step} className="flex items-start gap-3">
+                      <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full border border-[#D4FF2B]/30 bg-[#D4FF2B]/10 font-mono text-[10px] font-extrabold text-[#D4FF2B]">
+                        {index + 1}
+                      </span>
+                      <p className="pt-0.5 text-sm leading-relaxed text-[#9AA39A]">
+                        {step}
+                      </p>
+                    </li>
+                  ))}
+                </ol>
+              </article>
+            </RevealBlock>
 
-            <article className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-white/10 dark:bg-white/[0.03]">
-              <h2 className="flex items-center gap-2 text-lg font-extrabold text-slate-900 dark:text-white">
-                <Code2 size={18} className="text-indigo-500" aria-hidden="true" />
-                What the code is doing
-              </h2>
-              <div className="mt-4 grid gap-3 sm:grid-cols-2">
-                {algorithm.walkthrough.map((item, index) => (
-                  <div
-                    key={item.title}
-                    className="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 dark:border-white/10 dark:bg-white/[0.03]"
-                  >
-                    <p className="text-[10px] font-bold uppercase tracking-wide text-slate-400 dark:text-slate-500">
-                      Part {index + 1}
-                    </p>
-                    <p className="mt-1 text-xs font-bold text-slate-800 dark:text-slate-100">
-                      {item.title}
-                    </p>
-                    <p className="mt-1 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
-                      {item.detail}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            </article>
+            <RevealBlock delay={100}>
+              <article className="obsidian-spotlight rounded-3xl p-6 shadow-lg shadow-black/40">
+                <h2 className="flex items-center gap-2 text-lg font-extrabold text-[#F5F7F5]">
+                  <Code2 size={18} className="text-[#D4FF2B]" aria-hidden="true" />
+                  What the code is doing
+                </h2>
+                <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                  {algorithm.walkthrough.map((item, index) => (
+                    <div
+                      key={item.title}
+                      className="rounded-xl border border-white/[0.08] bg-white/[0.025] p-3.5"
+                    >
+                      <p className="font-mono text-[10px] font-bold uppercase tracking-wide text-[#687068]">
+                        Part {index + 1}
+                      </p>
+                      <p className="mt-1 text-xs font-bold text-[#F5F7F5]">
+                        {item.title}
+                      </p>
+                      <p className="mt-1 text-xs leading-relaxed text-[#9AA39A]">
+                        {item.detail}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </article>
+            </RevealBlock>
           </div>
 
           <aside className="space-y-5">
-            <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm dark:border-white/10 dark:bg-white/[0.03]">
-              <h2 className="flex items-center gap-2 text-sm font-extrabold text-slate-900 dark:text-white">
-                <Gauge size={16} className="text-indigo-500" aria-hidden="true" />
-                Complexity
-              </h2>
-              <dl className="mt-4 space-y-2">
-                {[
-                  ['Best case', algorithm.complexity.best],
-                  ['Average case', algorithm.complexity.average],
-                  ['Worst case', algorithm.complexity.worst],
-                  ['Space', algorithm.complexity.space],
-                ].map(([label, value]) => (
-                  <div
-                    key={label}
-                    className="flex items-center justify-between rounded-lg bg-slate-50 px-3 py-2 dark:bg-white/5"
-                  >
-                    <dt className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-                      {label}
-                    </dt>
-                    <dd className="font-mono text-xs font-extrabold text-slate-900 dark:text-white">
-                      {value}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-              <p className="mt-4 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
-                {algorithm.complexity.note}
-              </p>
-            </div>
+            <RevealBlock>
+              <SpotlightCard className="rounded-3xl p-5 shadow-lg shadow-black/40">
+                <div className="flex items-center justify-between">
+                  <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#F5F7F5]">
+                    <Gauge size={16} className="text-[#D4FF2B]" aria-hidden="true" />
+                    Complexity
+                  </h2>
+                  <TelemetryRadialGauge percent={78} size={28} />
+                </div>
+                <dl className="mt-4 space-y-2">
+                  {[
+                    ['Best case', algorithm.complexity.best],
+                    ['Average case', algorithm.complexity.average],
+                    ['Worst case', algorithm.complexity.worst],
+                    ['Space', algorithm.complexity.space],
+                  ].map(([label, value]) => (
+                    <div
+                      key={label}
+                      className="flex items-center justify-between rounded-lg border border-white/[0.06] bg-white/[0.03] px-3 py-2"
+                    >
+                      <dt className="text-[11px] font-semibold text-[#9AA39A]">
+                        {label}
+                      </dt>
+                      <dd className="font-mono text-xs font-extrabold text-[#D4FF2B]">
+                        {value}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+                <p className="mt-4 text-xs leading-relaxed text-[#9AA39A]">
+                  {algorithm.complexity.note}
+                </p>
+              </SpotlightCard>
+            </RevealBlock>
 
-            <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm dark:border-white/10 dark:bg-white/[0.03]">
-              <h2 className="flex items-center gap-2 text-sm font-extrabold text-slate-900 dark:text-white">
-                <Target size={16} className="text-indigo-500" aria-hidden="true" />
-                Where it is used
-              </h2>
-              <ul className="mt-4 space-y-2.5">
-                {algorithm.useCases.map((useCase) => (
-                  <li
-                    key={useCase}
-                    className="flex items-start gap-2 text-xs leading-relaxed text-slate-600 dark:text-slate-400"
-                  >
-                    <CheckCircle2
-                      size={14}
-                      className="mt-0.5 shrink-0 text-emerald-500"
-                      aria-hidden="true"
-                    />
-                    {useCase}
-                  </li>
-                ))}
-              </ul>
-            </div>
+            <RevealBlock delay={60}>
+              <SpotlightCard className="rounded-3xl p-5 shadow-lg shadow-black/40">
+                <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#F5F7F5]">
+                  <Target size={16} className="text-[#D4FF2B]" aria-hidden="true" />
+                  Where it is used
+                </h2>
+                <ul className="mt-4 space-y-2.5">
+                  {algorithm.useCases.map((useCase) => (
+                    <li
+                      key={useCase}
+                      className="flex items-start gap-2 text-xs leading-relaxed text-[#9AA39A]"
+                    >
+                      <CheckCircle2
+                        size={14}
+                        className="mt-0.5 shrink-0 text-[#D4FF2B]"
+                        aria-hidden="true"
+                      />
+                      {useCase}
+                    </li>
+                  ))}
+                </ul>
+              </SpotlightCard>
+            </RevealBlock>
 
-            <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm dark:border-white/10 dark:bg-white/[0.03]">
-              <h2 className="flex items-center gap-2 text-sm font-extrabold text-slate-900 dark:text-white">
-                <Sparkles size={16} className="text-indigo-500" aria-hidden="true" />
-                Try this next
-              </h2>
-              <p className="mt-2 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
-                Run the animation once at 1×. Then replay it at 0.5× and predict the next move
-                before pressing “Next step”.
-              </p>
-              <button
-                type="button"
-                onClick={() => document.getElementById('lab')?.scrollIntoView({ behavior: 'smooth' })}
-                className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-2 text-[11px] font-bold text-white transition hover:bg-indigo-500"
-              >
-                <PlayCircle size={13} aria-hidden="true" /> Back to the visualiser
-              </button>
-            </div>
+            <RevealBlock delay={100}>
+              <SpotlightCard className="rounded-3xl p-5 shadow-lg shadow-black/40">
+                <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#F5F7F5]">
+                  <Sparkles size={16} className="text-[#D4FF2B]" aria-hidden="true" />
+                  Try this next
+                </h2>
+                <p className="mt-2 text-xs leading-relaxed text-[#9AA39A]">
+                  Run the animation once at 1×. Then replay it at 0.5× and predict the next move
+                  before pressing “Next step”.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => document.getElementById('lab')?.scrollIntoView({ behavior: 'smooth' })}
+                  className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-[#D4FF2B] px-3 py-2 text-[11px] font-bold text-[#060706] transition hover:bg-[#E2FF66]"
+                >
+                  <PlayCircle size={13} aria-hidden="true" /> Back to the visualiser
+                </button>
+              </SpotlightCard>
+            </RevealBlock>
           </aside>
         </div>
 
         {/* Related */}
         <section className="mt-12">
-          <div className="flex items-end justify-between gap-3">
-            <div>
-              <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-indigo-500 dark:text-indigo-400">
-                Keep going
-              </p>
-              <h2 className="mt-1 text-xl font-extrabold tracking-tight text-slate-900 dark:text-white">
-                Learn something nearby
-              </h2>
+          <RevealBlock>
+            <div className="flex items-end justify-between gap-3">
+              <div>
+                <p className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-[#D4FF2B]">
+                  Keep going
+                </p>
+                <h2 className="display-heading mt-1 text-xl font-extrabold text-[#F5F7F5]">
+                  Learn something nearby
+                </h2>
+              </div>
+              <Link
+                to="/explore"
+                className="inline-flex shrink-0 items-center gap-1 font-mono text-xs font-bold text-[#D4FF2B] hover:text-[#E2FF66]"
+              >
+                All lessons <ArrowRight size={13} />
+              </Link>
             </div>
-            <Link
-              to="/explore"
-              className="inline-flex shrink-0 items-center gap-1 text-xs font-bold text-indigo-600 hover:text-indigo-700 dark:text-indigo-300"
-            >
-              All lessons <ArrowRight size={13} />
-            </Link>
-          </div>
+          </RevealBlock>
           <div className="mt-5 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-            {related.map((item) => (
-              <AlgorithmCard key={item.id} algorithm={item} />
+            {related.map((item, index) => (
+              <RevealBlock key={item.id} delay={index * 65}>
+                <AlgorithmCard algorithm={item} />
+              </RevealBlock>
             ))}
           </div>
         </section>

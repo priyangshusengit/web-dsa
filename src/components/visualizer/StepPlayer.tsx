@@ -61,15 +61,15 @@ export function StepPlayer<T extends PlayerStep>({
   return (
     <div className="flex flex-col">
       <div className="min-h-[280px] px-4 py-5 sm:px-5" aria-label={label}>
-        {step ? render(step, index) : <p className="text-sm text-slate-500">Nothing to visualise.</p>}
+        {step ? render(step, index) : <p className="text-sm text-[#687068]">Nothing to visualise.</p>}
       </div>
 
-      <div className="border-t border-slate-200/80 bg-slate-50/70 px-4 py-4 dark:border-white/10 dark:bg-white/[0.025] sm:px-5">
+      <div className="border-t border-white/[0.08] bg-white/[0.02] px-4 py-4 sm:px-5">
         <div className="flex items-start gap-2.5" aria-live="polite">
-          <span className="mt-0.5 shrink-0 rounded-md bg-indigo-100 px-1.5 py-0.5 font-mono text-[10px] font-bold text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300">
+          <span className="mt-0.5 shrink-0 rounded-md border border-[#D4FF2B]/30 bg-[#D4FF2B]/10 px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#D4FF2B]">
             {Math.min(index + 1, steps.length)}/{steps.length}
           </span>
-          <p className="min-h-[2.5rem] text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+          <p className="min-h-[2.5rem] text-sm leading-relaxed text-[#F5F7F5]">
             {step?.description}
           </p>
         </div>
@@ -85,7 +85,7 @@ export function StepPlayer<T extends PlayerStep>({
               setIndex(Number(event.target.value));
             }}
             aria-label="Animation step"
-            className="h-1.5 w-full cursor-pointer appearance-none rounded-full bg-slate-200 accent-indigo-500 dark:bg-white/10"
+            className="obsidian-range h-1.5 w-full cursor-pointer appearance-none rounded-full bg-white/10"
           />
         </div>
 
@@ -97,7 +97,7 @@ export function StepPlayer<T extends PlayerStep>({
                 setPlaying(false);
                 setIndex(0);
               }}
-              className="grid h-8 w-8 place-items-center rounded-lg border border-slate-200 bg-white text-slate-500 transition hover:border-slate-300 hover:text-slate-900 disabled:opacity-40 dark:border-white/10 dark:bg-white/5 dark:text-slate-300 dark:hover:border-white/20 dark:hover:text-white"
+              className="grid h-8 w-8 place-items-center rounded-lg border border-white/[0.08] bg-white/[0.04] text-[#9AA39A] transition hover:border-[#D4FF2B]/35 hover:text-[#F5F7F5] disabled:opacity-40"
               aria-label="Reset animation"
               title="Reset"
             >
@@ -110,7 +110,7 @@ export function StepPlayer<T extends PlayerStep>({
                 setIndex((current) => Math.max(0, current - 1));
               }}
               disabled={index === 0}
-              className="grid h-8 w-8 place-items-center rounded-lg border border-slate-200 bg-white text-slate-500 transition hover:border-slate-300 hover:text-slate-900 disabled:opacity-40 dark:border-white/10 dark:bg-white/5 dark:text-slate-300 dark:hover:border-white/20 dark:hover:text-white"
+              className="grid h-8 w-8 place-items-center rounded-lg border border-white/[0.08] bg-white/[0.04] text-[#9AA39A] transition hover:border-[#D4FF2B]/35 hover:text-[#F5F7F5] disabled:opacity-40"
               aria-label="Previous step"
               title="Previous step"
             >
@@ -119,7 +119,7 @@ export function StepPlayer<T extends PlayerStep>({
             <button
               type="button"
               onClick={togglePlay}
-              className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 text-xs font-bold text-white shadow-sm shadow-indigo-500/25 transition hover:bg-indigo-500"
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#D4FF2B] px-3.5 text-xs font-bold text-[#060706] shadow-[0_0_20px_rgba(212,255,43,0.22)] transition hover:bg-[#E2FF66]"
               aria-label={playing ? 'Pause animation' : 'Play animation'}
             >
               {playing ? <Pause size={14} /> : <Play size={14} />}
@@ -132,7 +132,7 @@ export function StepPlayer<T extends PlayerStep>({
                 setIndex((current) => Math.min(lastIndex, current + 1));
               }}
               disabled={index >= lastIndex}
-              className="grid h-8 w-8 place-items-center rounded-lg border border-slate-200 bg-white text-slate-500 transition hover:border-slate-300 hover:text-slate-900 disabled:opacity-40 dark:border-white/10 dark:bg-white/5 dark:text-slate-300 dark:hover:border-white/20 dark:hover:text-white"
+              className="grid h-8 w-8 place-items-center rounded-lg border border-white/[0.08] bg-white/[0.04] text-[#9AA39A] transition hover:border-[#D4FF2B]/35 hover:text-[#F5F7F5] disabled:opacity-40"
               aria-label="Next step"
               title="Next step"
             >
@@ -140,17 +140,17 @@ export function StepPlayer<T extends PlayerStep>({
             </button>
           </div>
 
-          <label className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-            <Gauge size={13} aria-hidden="true" />
+          <label className="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold text-[#9AA39A]">
+            <Gauge size={13} className="text-[#D4FF2B]" aria-hidden="true" />
             <span className="sr-only">Playback speed</span>
             <select
               value={speed}
               onChange={(event) => setSpeed(Number(event.target.value))}
-              className="rounded-md border border-slate-200 bg-white px-1.5 py-1 text-[11px] font-semibold text-slate-600 outline-none dark:border-white/10 dark:bg-white/5 dark:text-slate-300"
+              className="rounded-md border border-white/[0.08] bg-[#101210] px-1.5 py-1 font-mono text-[11px] font-semibold text-[#F5F7F5] outline-none focus:border-[#D4FF2B]/50"
               aria-label="Playback speed"
             >
               {SPEEDS.map((item) => (
-                <option key={item.value} value={item.value}>
+                <option key={item.value} value={item.value} className="bg-[#101210] text-[#F5F7F5]">
                   {item.label}
                 </option>
               ))}

@@ -211,11 +211,11 @@ function CompilerEditorInner(
   }, [languageId, runKeymap, errorLines]);
 
   return (
-    <div className="h-[420px] overflow-hidden rounded-xl border border-slate-200 sm:h-[500px] lg:h-[560px] dark:border-white/10">
+    <div className="h-[420px] overflow-hidden rounded-xl border border-white/[0.08] bg-[#080908] sm:h-[500px] lg:h-[560px]">
       <CodeMirror
         value={value}
         height="100%"
-        theme={theme === 'dark' ? 'dark' : 'light'}
+        theme="dark"
         extensions={extensions}
         onChange={onChange}
         onCreateEditor={(view) => {

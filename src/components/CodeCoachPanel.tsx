@@ -84,18 +84,18 @@ export function CodeCoachPanel({ algorithm, languageId, code }: Props) {
   }, [asked, algorithm, info, languageId]);
 
   return (
-    <section className="relative overflow-hidden rounded-3xl border border-indigo-200/70 bg-white p-5 shadow-lg shadow-indigo-500/5 dark:border-indigo-400/20 dark:bg-white/[0.03]">
-      <div className="pointer-events-none absolute -right-16 -top-16 h-40 w-40 rounded-full bg-indigo-400/20 blur-3xl dark:bg-indigo-500/20" aria-hidden="true" />
-      <div className="pointer-events-none absolute -bottom-10 -left-10 h-32 w-32 rounded-full bg-fuchsia-400/10 blur-3xl dark:bg-fuchsia-500/10" aria-hidden="true" />
+    <section className="obsidian-spotlight relative overflow-hidden rounded-3xl p-5 shadow-2xl shadow-black/50">
+      <div className="pointer-events-none absolute -right-16 -top-16 h-40 w-40 rounded-full bg-[#D4FF2B]/10 blur-3xl" aria-hidden="true" />
+      <div className="pointer-events-none absolute -bottom-10 -left-10 h-32 w-32 rounded-full bg-[#65A30D]/10 blur-3xl" aria-hidden="true" />
       <div className="relative flex items-start justify-between gap-3">
         <div>
-          <p className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-indigo-600 to-violet-600 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-white shadow-sm shadow-indigo-500/25">
+          <p className="inline-flex items-center gap-1.5 rounded-full bg-[#D4FF2B] px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-[#060706]">
             <Sparkles size={11} className="animate-pulse-soft" /> AI Code Coach
           </p>
-          <h2 className="mt-3 flex items-center gap-2 text-lg font-extrabold text-slate-900 dark:text-white">
-            <Bot size={18} className="text-indigo-500" /> Wide-range code explanation
+          <h2 className="mt-3 flex items-center gap-2 text-lg font-extrabold tracking-[-0.02em] text-[#F5F7F5]">
+            <Bot size={18} className="text-[#D4FF2B]" /> Wide-range code explanation
           </h2>
-          <p className="mt-1 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+          <p className="mt-1 text-xs leading-relaxed text-[#9AA39A]">
             Ask a question or read the generated breakdown for this exact algorithm and language.
           </p>
         </div>
@@ -103,7 +103,7 @@ export function CodeCoachPanel({ algorithm, languageId, code }: Props) {
 
       <div className="mt-4 flex flex-wrap gap-2">
         {QUICK.map((q) => (
-          <button key={q} type="button" onClick={() => { setQuestion(q); setAsked(q); }} className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 text-[10px] font-semibold text-slate-600 transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700 dark:border-white/10 dark:bg-white/5 dark:text-slate-300 dark:hover:border-indigo-400/30 dark:hover:bg-indigo-400/10 dark:hover:text-indigo-200">
+          <button key={q} type="button" onClick={() => { setQuestion(q); setAsked(q); }} className="rounded-full border border-white/[0.08] bg-white/[0.03] px-3 py-1.5 text-[10px] font-semibold text-[#9AA39A] transition hover:border-[#D4FF2B]/35 hover:bg-[#D4FF2B]/10 hover:text-[#D4FF2B]">
             {q}
           </button>
         ))}
@@ -117,46 +117,46 @@ export function CodeCoachPanel({ algorithm, languageId, code }: Props) {
           onChange={(e) => setQuestion(e.target.value)}
           onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); setAsked(question.trim() || 'how does this work'); } }}
           placeholder="Ask anything: explain line by line, why O(n²), common mistakes, real-world uses..."
-          className="h-10 min-w-0 flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs text-slate-800 outline-none transition focus:border-indigo-400 focus:ring-4 focus:ring-indigo-500/10 dark:border-white/10 dark:bg-white/5 dark:text-slate-100"
+          className="h-10 min-w-0 flex-1 rounded-xl border border-white/[0.08] bg-[#060706]/80 px-3 text-xs text-[#F5F7F5] placeholder:text-[#687068] outline-none transition focus:border-[#D4FF2B]/50 focus:ring-2 focus:ring-[#D4FF2B]/20"
         />
         <button
           type="button"
           onClick={() => setAsked(question.trim() || 'how does this work')}
-          className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-3.5 text-xs font-bold text-white shadow-sm transition hover:from-indigo-500 hover:to-violet-500"
+          className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-[#D4FF2B] px-3.5 text-xs font-bold text-[#060706] shadow-sm transition hover:bg-[#E2FF66]"
         >
           <MessageSquareText size={14} /> Ask
         </button>
       </div>
 
       {answer && (
-        <div className="mt-3 rounded-2xl border border-indigo-200/70 bg-gradient-to-br from-indigo-50 to-violet-50 p-4 text-sm leading-relaxed text-slate-700 shadow-sm animate-fade-in dark:border-indigo-400/20 dark:from-indigo-500/10 dark:to-violet-500/10 dark:text-slate-200">
-          <p className="mb-1 text-[10px] font-bold uppercase tracking-[0.14em] text-indigo-600 dark:text-indigo-300">Coach answer</p>
+        <div className="mt-3 rounded-2xl border border-[#D4FF2B]/25 bg-[#D4FF2B]/[0.07] p-4 text-sm leading-relaxed text-[#F5F7F5] shadow-sm animate-fade-in">
+          <p className="mb-1 font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-[#D4FF2B]">Coach answer</p>
           {answer}
         </div>
       )}
 
       <div className="mt-4 grid gap-3 sm:grid-cols-2">
-        <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 dark:border-white/10 dark:bg-white/[0.03]">
-          <p className="flex items-center gap-1.5 text-[11px] font-bold text-slate-800 dark:text-slate-100"><ListChecks size={14} className="text-indigo-500" /> What this code does</p>
-          <ul className="mt-2 space-y-1.5 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
+        <div className="rounded-2xl border border-white/[0.08] bg-white/[0.025] p-4">
+          <p className="flex items-center gap-1.5 text-[11px] font-bold text-[#F5F7F5]"><ListChecks size={14} className="text-[#D4FF2B]" /> What this code does</p>
+          <ul className="mt-2 space-y-1.5 text-xs leading-relaxed text-[#9AA39A]">
             {info.whatItDoes.map((item) => <li key={item}>• {item}</li>)}
           </ul>
         </div>
-        <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 dark:border-white/10 dark:bg-white/[0.03]">
-          <p className="flex items-center gap-1.5 text-[11px] font-bold text-slate-800 dark:text-slate-100"><Bug size={14} className="text-rose-500" /> Common mistakes</p>
-          <ul className="mt-2 space-y-1.5 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
+        <div className="rounded-2xl border border-white/[0.08] bg-white/[0.025] p-4">
+          <p className="flex items-center gap-1.5 text-[11px] font-bold text-[#F5F7F5]"><Bug size={14} className="text-rose-400" /> Common mistakes</p>
+          <ul className="mt-2 space-y-1.5 text-xs leading-relaxed text-[#9AA39A]">
             {info.mistakes.map((item) => <li key={item}>• {item}</li>)}
           </ul>
         </div>
-        <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 dark:border-white/10 dark:bg-white/[0.03]">
-          <p className="flex items-center gap-1.5 text-[11px] font-bold text-slate-800 dark:text-slate-100"><Lightbulb size={14} className="text-amber-500" /> Pro tips</p>
-          <ul className="mt-2 space-y-1.5 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
+        <div className="rounded-2xl border border-white/[0.08] bg-white/[0.025] p-4">
+          <p className="flex items-center gap-1.5 text-[11px] font-bold text-[#F5F7F5]"><Lightbulb size={14} className="text-amber-300" /> Pro tips</p>
+          <ul className="mt-2 space-y-1.5 text-xs leading-relaxed text-[#9AA39A]">
             {info.tips.map((item) => <li key={item}>• {item}</li>)}
           </ul>
         </div>
-        <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 dark:border-white/10 dark:bg-white/[0.03]">
-          <p className="flex items-center gap-1.5 text-[11px] font-bold text-slate-800 dark:text-slate-100"><Sparkles size={14} className="text-violet-500" /> {getLanguage(languageId).name} notes</p>
-          <ul className="mt-2 space-y-1.5 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
+        <div className="rounded-2xl border border-white/[0.08] bg-white/[0.025] p-4">
+          <p className="flex items-center gap-1.5 text-[11px] font-bold text-[#F5F7F5]"><Sparkles size={14} className="text-[#D4FF2B]" /> {getLanguage(languageId).name} notes</p>
+          <ul className="mt-2 space-y-1.5 text-xs leading-relaxed text-[#9AA39A]">
             {info.langNotes.map((item) => <li key={item}>• {item}</li>)}
           </ul>
         </div>

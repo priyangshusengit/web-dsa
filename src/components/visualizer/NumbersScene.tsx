@@ -6,59 +6,59 @@ export function NumbersScene({ step }: { step: GcdStep }) {
   return (
     <div>
       <div className="grid gap-3 sm:grid-cols-[1fr_auto_1fr] sm:items-center">
-        <div className="rounded-xl border border-indigo-200 bg-indigo-50/70 p-3 text-center dark:border-indigo-400/20 dark:bg-indigo-400/10">
-          <p className="text-[9px] font-bold uppercase tracking-[0.16em] text-indigo-500 dark:text-indigo-300">
+        <div className="rounded-xl border border-[#D4FF2B]/30 bg-[#D4FF2B]/10 p-3 text-center">
+          <p className="font-mono text-[9px] font-bold uppercase tracking-[0.16em] text-[#D4FF2B]">
             Pair
           </p>
-          <p className="mt-1 font-mono text-lg font-extrabold text-indigo-700 dark:text-indigo-200">
+          <p className="mt-1 font-mono text-lg font-extrabold text-[#F5F7F5]">
             gcd({step.a}, {step.b})
           </p>
         </div>
-        <span className="mx-auto text-lg text-slate-300 dark:text-slate-600" aria-hidden="true">
+        <span className="mx-auto font-mono text-lg text-[#687068]" aria-hidden="true">
           →
         </span>
-        <div className="rounded-xl border border-slate-200 bg-white p-3 text-center dark:border-white/10 dark:bg-white/5">
-          <p className="text-[9px] font-bold uppercase tracking-[0.16em] text-slate-400 dark:text-slate-500">
+        <div className="rounded-xl border border-white/[0.08] bg-white/[0.03] p-3 text-center">
+          <p className="font-mono text-[9px] font-bold uppercase tracking-[0.16em] text-[#687068]">
             Next pair
           </p>
-          <p className="mt-1 font-mono text-lg font-extrabold text-slate-700 dark:text-slate-200">
+          <p className="mt-1 font-mono text-lg font-extrabold text-[#F5F7F5]">
             {step.b === 0 ? 'done' : `gcd(${step.b}, ${step.remainder ?? '…'})`}
           </p>
         </div>
       </div>
 
       {hasEquation ? (
-        <div className="mt-5 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-5 text-center dark:border-white/10 dark:bg-white/[0.03]">
-          <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400 dark:text-slate-500">
+        <div className="mt-5 rounded-2xl border border-white/[0.08] bg-white/[0.025] px-4 py-5 text-center">
+          <p className="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-[#687068]">
             Division
           </p>
-          <div className="mt-2 flex flex-wrap items-center justify-center gap-2 font-mono text-xl font-extrabold text-slate-800 sm:text-2xl dark:text-slate-100">
-            <span className="text-indigo-600 dark:text-indigo-400">{step.a}</span>
-            <span className="text-slate-400">=</span>
-            <span className="text-violet-600 dark:text-violet-400">{step.b}</span>
-            <span className="text-slate-400">×</span>
-            <span className="text-amber-600 dark:text-amber-400">{step.quotient}</span>
-            <span className="text-slate-400">+</span>
-            <span className="text-rose-600 dark:text-rose-400">{step.remainder}</span>
+          <div className="mt-2 flex flex-wrap items-center justify-center gap-2 font-mono text-xl font-extrabold text-[#F5F7F5] sm:text-2xl">
+            <span className="text-[#D4FF2B]">{step.a}</span>
+            <span className="text-[#687068]">=</span>
+            <span className="text-emerald-300">{step.b}</span>
+            <span className="text-[#687068]">×</span>
+            <span className="text-amber-300">{step.quotient}</span>
+            <span className="text-[#687068]">+</span>
+            <span className="text-rose-400">{step.remainder}</span>
           </div>
-          <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
+          <p className="mt-2 text-xs text-[#9AA39A]">
             quotient × divisor + remainder = dividend
           </p>
         </div>
       ) : (
-        <div className="mt-5 rounded-2xl border border-dashed border-slate-300 bg-slate-50 px-4 py-8 text-center dark:border-white/10 dark:bg-white/[0.02]">
-          <p className="text-sm text-slate-500 dark:text-slate-400">
+        <div className="mt-5 rounded-2xl border border-dashed border-white/15 bg-white/[0.02] px-4 py-8 text-center">
+          <p className="text-sm text-[#9AA39A]">
             Divide the larger number by the smaller one and keep the remainder.
           </p>
         </div>
       )}
 
       {step.done && (
-        <div className="mt-4 flex items-center justify-between rounded-xl border border-emerald-300/70 bg-emerald-50 px-4 py-3 dark:border-emerald-400/30 dark:bg-emerald-400/10">
-          <span className="text-xs font-bold uppercase tracking-wide text-emerald-700 dark:text-emerald-300">
+        <div className="mt-4 flex items-center justify-between rounded-xl border border-[#D4FF2B]/40 bg-[#D4FF2B]/15 px-4 py-3">
+          <span className="font-mono text-xs font-bold uppercase tracking-wide text-[#D4FF2B]">
             Greatest common divisor
           </span>
-          <span className="font-mono text-xl font-extrabold text-emerald-700 dark:text-emerald-300">
+          <span className="font-mono text-xl font-extrabold text-[#D4FF2B]">
             {step.a}
           </span>
         </div>

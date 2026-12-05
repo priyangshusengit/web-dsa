@@ -22,9 +22,9 @@ export function GraphScene({ step }: { step: GraphStep }) {
               y1={start.y}
               x2={end.x}
               y2={end.y}
-              strokeWidth={active ? 3.5 : 1.5}
+              strokeWidth={active ? 3 : 1.5}
               className={`transition-all duration-500 ${
-                active ? 'stroke-indigo-500 dark:stroke-indigo-400' : 'stroke-slate-300 dark:stroke-slate-700'
+                active ? 'stroke-[#D4FF2B]' : 'stroke-white/15'
               }`}
             />
           );
@@ -37,24 +37,24 @@ export function GraphScene({ step }: { step: GraphStep }) {
           const isVisited = step.visited.includes(node);
           const isQueued = step.queue.includes(node);
 
-          let circleClass = 'fill-white dark:fill-slate-800';
-          let textClass = 'fill-slate-500 dark:fill-slate-400';
-          let ringClass = 'stroke-slate-300 dark:stroke-slate-600';
+          let circleClass = 'fill-[#101210]';
+          let textClass = 'fill-[#9AA39A]';
+          let ringClass = 'stroke-white/20';
 
           if (isVisited) {
-            circleClass = 'fill-emerald-500';
-            textClass = 'fill-white';
-            ringClass = 'stroke-emerald-500';
+            circleClass = 'fill-[#1A3310]';
+            textClass = 'fill-[#D4FF2B]';
+            ringClass = 'stroke-[#65A30D]';
           }
           if (isDiscovered) {
             circleClass = 'fill-amber-400';
-            textClass = 'fill-amber-950';
-            ringClass = 'stroke-amber-400';
+            textClass = 'fill-[#060706]';
+            ringClass = 'stroke-amber-300';
           }
           if (isCurrent) {
-            circleClass = 'fill-violet-500';
-            textClass = 'fill-white';
-            ringClass = 'stroke-violet-500';
+            circleClass = 'fill-[#D4FF2B]';
+            textClass = 'fill-[#060706]';
+            ringClass = 'stroke-[#E2FF66]';
           }
 
           return (
@@ -71,7 +71,7 @@ export function GraphScene({ step }: { step: GraphStep }) {
                 y={position.y + 1}
                 textAnchor="middle"
                 dominantBaseline="middle"
-                className={`${textClass} font-sans text-[13px] font-extrabold`}
+                className={`${textClass} font-mono text-[13px] font-extrabold`}
               >
                 {node}
               </text>
@@ -80,7 +80,7 @@ export function GraphScene({ step }: { step: GraphStep }) {
                   cx={position.x + 14}
                   cy={position.y - 14}
                   r={5}
-                  className="fill-amber-400 stroke-white dark:stroke-slate-900"
+                  className="fill-amber-400 stroke-[#060706]"
                   strokeWidth={2}
                 />
               )}
@@ -90,36 +90,36 @@ export function GraphScene({ step }: { step: GraphStep }) {
       </svg>
 
       <div className="mt-3 grid gap-2 sm:grid-cols-2">
-        <div className="rounded-xl border border-slate-200 bg-white px-3 py-2 dark:border-white/10 dark:bg-white/5">
-          <p className="text-[9px] font-bold uppercase tracking-[0.16em] text-slate-400 dark:text-slate-500">
+        <div className="rounded-xl border border-white/[0.08] bg-white/[0.03] px-3 py-2">
+          <p className="font-mono text-[9px] font-bold uppercase tracking-[0.16em] text-[#687068]">
             Queue (front → back)
           </p>
-          <p className="mt-1 min-h-5 font-mono text-xs font-bold text-amber-700 dark:text-amber-300">
+          <p className="mt-1 min-h-5 font-mono text-xs font-bold text-amber-300">
             {step.queue.length ? step.queue.join(' → ') : 'empty'}
           </p>
         </div>
-        <div className="rounded-xl border border-slate-200 bg-white px-3 py-2 dark:border-white/10 dark:bg-white/5">
-          <p className="text-[9px] font-bold uppercase tracking-[0.16em] text-slate-400 dark:text-slate-500">
+        <div className="rounded-xl border border-white/[0.08] bg-white/[0.03] px-3 py-2">
+          <p className="font-mono text-[9px] font-bold uppercase tracking-[0.16em] text-[#687068]">
             Visit order
           </p>
-          <p className="mt-1 min-h-5 font-mono text-xs font-bold text-emerald-700 dark:text-emerald-300">
+          <p className="mt-1 min-h-5 font-mono text-xs font-bold text-[#D4FF2B]">
             {step.order.length ? step.order.join(' → ') : '—'}
           </p>
         </div>
       </div>
 
-      <div className="mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-[10px] font-semibold text-slate-500 dark:text-slate-400">
+      <div className="mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 font-mono text-[10px] font-semibold text-[#9AA39A]">
         <span className="inline-flex items-center gap-1.5">
-          <span className="h-2 w-2 rounded-full bg-violet-500" /> Current
+          <span className="h-2 w-2 rounded-full bg-[#D4FF2B]" /> Current
         </span>
         <span className="inline-flex items-center gap-1.5">
           <span className="h-2 w-2 rounded-full bg-amber-400" /> Discovered now
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <span className="h-2 w-2 rounded-full bg-emerald-500" /> Visited
+          <span className="h-2 w-2 rounded-full bg-[#65A30D]" /> Visited
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <span className="h-2 w-2 rounded-full border border-slate-300 bg-white dark:border-slate-600 dark:bg-slate-800" />{" "}
+          <span className="h-2 w-2 rounded-full border border-white/25 bg-[#101210]" />{' '}
           Not visited
         </span>
       </div>

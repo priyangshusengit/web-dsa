@@ -2,6 +2,7 @@ import { ArrowRight, FilterX, Search, SearchX, SlidersHorizontal, X } from 'luci
 import { Link, useSearchParams } from 'react-router-dom';
 import { AlgorithmCard } from '../components/AlgorithmCard';
 import { CATEGORY_STYLES, CategoryIcon } from '../components/CategoryIcon';
+import { RevealBlock, SpotlightCard } from '../components/motion/ObsidianPrimitives';
 import { ALGORITHMS } from '../data/algorithms';
 import { CATEGORIES, LANGUAGES } from '../data/languages';
 import type { CategoryId, Difficulty, LanguageId } from '../data/types';
@@ -47,20 +48,21 @@ export function ExplorePage() {
 
   return (
     <div>
-      <section className="relative overflow-hidden border-b border-slate-200 bg-white/60 dark:border-white/10 dark:bg-white/[0.02]">
+      <section className="relative overflow-hidden border-b border-white/[0.08] bg-[#060706]/60 backdrop-blur-md">
         <div className="pointer-events-none absolute inset-0 bg-grid" aria-hidden="true" />
         <div
-          className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-indigo-400/20 blur-3xl dark:bg-indigo-600/10"
+          className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-[#D4FF2B]/10 blur-3xl"
           aria-hidden="true"
         />
         <div className="relative mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-14">
-          <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-indigo-500 dark:text-indigo-400">
+          <p className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-[#D4FF2B]">
             The library
           </p>
-          <h1 className="mt-2 max-w-2xl text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl dark:text-white">
-            Every algorithm, one calm explanation.
+          <h1 className="display-heading mt-2 max-w-2xl text-3xl font-extrabold text-[#F5F7F5] sm:text-4xl">
+            Every algorithm,{' '}
+            <span className="font-editorial-italic text-[1.1em]">one calm explanation.</span>
           </h1>
-          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-500 dark:text-slate-400">
+          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[#9AA39A]">
             Search by name or idea, filter by difficulty, and pick the language whose code you want
             to read.
           </p>
@@ -68,7 +70,7 @@ export function ExplorePage() {
           <div className="relative mt-6 max-w-2xl">
             <Search
               size={18}
-              className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"
+              className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#687068]"
               aria-hidden="true"
             />
             <input
@@ -77,13 +79,13 @@ export function ExplorePage() {
               onChange={(event) => updateParam('q', event.target.value)}
               placeholder="Search sorting, recursion, graph, stack…"
               aria-label="Search algorithms"
-              className="h-12 w-full rounded-xl border border-slate-200 bg-white pl-11 pr-11 text-sm font-medium text-slate-700 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-indigo-400 focus:ring-4 focus:ring-indigo-500/10 dark:border-white/10 dark:bg-white/5 dark:text-slate-200 dark:placeholder:text-slate-500"
+              className="h-12 w-full rounded-xl border border-white/[0.08] bg-[#101210]/90 pl-11 pr-11 text-sm font-medium text-[#F5F7F5] placeholder:text-[#687068] outline-none transition focus:border-[#D4FF2B]/50 focus:ring-2 focus:ring-[#D4FF2B]/20"
             />
             {query && (
               <button
                 type="button"
                 onClick={() => updateParam('q', '')}
-                className="absolute right-3 top-1/2 grid h-7 w-7 -translate-y-1/2 place-items-center rounded-md text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-white/10 dark:hover:text-white"
+                className="absolute right-3 top-1/2 grid h-7 w-7 -translate-y-1/2 place-items-center rounded-md text-[#687068] transition hover:bg-white/[0.08] hover:text-[#F5F7F5]"
                 aria-label="Clear search"
               >
                 <X size={15} />
@@ -97,16 +99,16 @@ export function ExplorePage() {
         <div className="grid gap-8 lg:grid-cols-[236px_minmax(0,1fr)]">
           {/* Desktop filters */}
           <aside className="hidden lg:block">
-            <div className="sticky top-24 space-y-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-white/10 dark:bg-white/[0.03]">
+            <div className="obsidian-glass sticky top-24 space-y-6 rounded-2xl p-5 shadow-lg shadow-black/40">
               <div className="flex items-center justify-between">
-                <h2 className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-slate-400 dark:text-slate-500">
-                  <SlidersHorizontal size={13} aria-hidden="true" /> Filters
+                <h2 className="inline-flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-[0.14em] text-[#687068]">
+                  <SlidersHorizontal size={13} className="text-[#D4FF2B]" aria-hidden="true" /> Filters
                 </h2>
                 {hasFilters && (
                   <button
                     type="button"
                     onClick={resetFilters}
-                    className="text-[10px] font-bold text-indigo-600 hover:text-indigo-700 dark:text-indigo-300"
+                    className="font-mono text-[10px] font-bold text-[#D4FF2B] hover:text-[#E2FF66]"
                   >
                     Reset
                   </button>
@@ -114,7 +116,7 @@ export function ExplorePage() {
               </div>
 
               <div>
-                <h3 className="text-[11px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                <h3 className="font-mono text-[11px] font-bold uppercase tracking-wide text-[#687068]">
                   Category
                 </h3>
                 <div className="mt-2 space-y-0.5">
@@ -124,12 +126,12 @@ export function ExplorePage() {
                     aria-pressed={category === 'all'}
                     className={`flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-xs font-semibold transition ${
                       category === 'all'
-                        ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-400/10 dark:text-indigo-300'
-                        : 'text-slate-600 hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-white/5'
+                        ? 'border border-[#D4FF2B]/30 bg-[#D4FF2B]/10 text-[#D4FF2B]'
+                        : 'border border-transparent text-[#9AA39A] hover:bg-white/[0.04] hover:text-[#F5F7F5]'
                     }`}
                   >
                     <span>All topics</span>
-                    <span className="text-[10px] opacity-70">{ALGORITHMS.length}</span>
+                    <span className="font-mono text-[10px] opacity-70">{ALGORITHMS.length}</span>
                   </button>
                   {CATEGORIES.map((item) => {
                     const count = ALGORITHMS.filter((algorithm) => algorithm.category === item.id).length;
@@ -142,15 +144,15 @@ export function ExplorePage() {
                         aria-pressed={active}
                         className={`flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-xs font-semibold transition ${
                           active
-                            ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-400/10 dark:text-indigo-300'
-                            : 'text-slate-600 hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-white/5'
+                            ? 'border border-[#D4FF2B]/30 bg-[#D4FF2B]/10 text-[#D4FF2B]'
+                            : 'border border-transparent text-[#9AA39A] hover:bg-white/[0.04] hover:text-[#F5F7F5]'
                         }`}
                       >
                         <span className="inline-flex items-center gap-2">
                           <CategoryIcon category={item.id} size={13} />
                           {item.name}
                         </span>
-                        <span className="text-[10px] opacity-70">{count}</span>
+                        <span className="font-mono text-[10px] opacity-70">{count}</span>
                       </button>
                     );
                   })}
@@ -160,7 +162,7 @@ export function ExplorePage() {
               <div>
                 <label
                   htmlFor="difficulty-filter"
-                  className="text-[11px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400"
+                  className="font-mono text-[11px] font-bold uppercase tracking-wide text-[#687068]"
                 >
                   Difficulty
                 </label>
@@ -168,11 +170,11 @@ export function ExplorePage() {
                   id="difficulty-filter"
                   value={difficulty}
                   onChange={(event) => updateParam('difficulty', event.target.value)}
-                  className="mt-2 h-9 w-full rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-semibold text-slate-700 outline-none focus:border-indigo-400 dark:border-white/10 dark:bg-white/5 dark:text-slate-200"
+                  className="mt-2 h-9 w-full rounded-lg border border-white/[0.08] bg-[#060706]/80 px-2.5 text-xs font-semibold text-[#F5F7F5] outline-none focus:border-[#D4FF2B]/50"
                 >
-                  <option value="all">Any difficulty</option>
+                  <option value="all" className="bg-[#101210]">Any difficulty</option>
                   {DIFFICULTIES.map((item) => (
-                    <option key={item} value={item}>
+                    <option key={item} value={item} className="bg-[#101210]">
                       {item}
                     </option>
                   ))}
@@ -182,7 +184,7 @@ export function ExplorePage() {
               <div>
                 <label
                   htmlFor="language-filter"
-                  className="text-[11px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400"
+                  className="font-mono text-[11px] font-bold uppercase tracking-wide text-[#687068]"
                 >
                   Code language
                 </label>
@@ -190,19 +192,19 @@ export function ExplorePage() {
                   id="language-filter"
                   value={language}
                   onChange={(event) => updateParam('language', event.target.value)}
-                  className="mt-2 h-9 w-full rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-semibold text-slate-700 outline-none focus:border-indigo-400 dark:border-white/10 dark:bg-white/5 dark:text-slate-200"
+                  className="mt-2 h-9 w-full rounded-lg border border-white/[0.08] bg-[#060706]/80 px-2.5 text-xs font-semibold text-[#F5F7F5] outline-none focus:border-[#D4FF2B]/50"
                 >
-                  <option value="all">All languages</option>
+                  <option value="all" className="bg-[#101210]">All languages</option>
                   {CORE_LANGUAGES.map((item) => (
-                    <option key={item.id} value={item.id}>
+                    <option key={item.id} value={item.id} className="bg-[#101210]">
                       {item.name}
                     </option>
                   ))}
                 </select>
               </div>
 
-              <div className="rounded-xl bg-slate-50 p-3 text-[11px] leading-relaxed text-slate-500 dark:bg-white/5 dark:text-slate-400">
-                <span className="font-bold text-slate-700 dark:text-slate-200">
+              <div className="rounded-xl border border-white/[0.06] bg-white/[0.025] p-3 text-[11px] leading-relaxed text-[#9AA39A]">
+                <span className="font-mono font-bold text-[#D4FF2B]">
                   {filtered.length} lesson{filtered.length === 1 ? '' : 's'}
                 </span>{' '}
                 match your filters. {LANGUAGES.length} languages are mapped overall.
@@ -217,10 +219,10 @@ export function ExplorePage() {
                 <button
                   type="button"
                   onClick={() => updateParam('category', 'all')}
-                  className={`shrink-0 rounded-full px-3 py-1.5 text-[11px] font-bold ring-1 ring-inset transition ${
+                  className={`shrink-0 rounded-full border px-3 py-1.5 text-[11px] font-bold transition ${
                     category === 'all'
-                      ? 'bg-slate-900 text-white ring-slate-900 dark:bg-white dark:text-slate-900 dark:ring-white'
-                      : 'bg-white text-slate-600 ring-slate-200 dark:bg-white/5 dark:text-slate-300 dark:ring-white/10'
+                      ? 'border-[#D4FF2B] bg-[#D4FF2B] text-[#060706]'
+                      : 'border-white/[0.08] bg-[#101210] text-[#9AA39A]'
                   }`}
                 >
                   All
@@ -230,10 +232,10 @@ export function ExplorePage() {
                     key={item.id}
                     type="button"
                     onClick={() => updateParam('category', item.id)}
-                    className={`shrink-0 rounded-full px-3 py-1.5 text-[11px] font-bold ring-1 ring-inset transition ${
+                    className={`shrink-0 rounded-full border px-3 py-1.5 text-[11px] font-bold transition ${
                       category === item.id
-                        ? 'bg-slate-900 text-white ring-slate-900 dark:bg-white dark:text-slate-900 dark:ring-white'
-                        : 'bg-white text-slate-600 ring-slate-200 dark:bg-white/5 dark:text-slate-300 dark:ring-white/10'
+                        ? 'border-[#D4FF2B] bg-[#D4FF2B] text-[#060706]'
+                        : 'border-white/[0.08] bg-[#101210] text-[#9AA39A]'
                     }`}
                   >
                     {item.name}
@@ -245,7 +247,7 @@ export function ExplorePage() {
                   value={difficulty}
                   onChange={(event) => updateParam('difficulty', event.target.value)}
                   aria-label="Filter by difficulty"
-                  className="h-9 flex-1 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-semibold text-slate-700 dark:border-white/10 dark:bg-white/5 dark:text-slate-200"
+                  className="h-9 flex-1 rounded-lg border border-white/[0.08] bg-[#101210] px-2.5 text-xs font-semibold text-[#F5F7F5]"
                 >
                   <option value="all">Any difficulty</option>
                   {DIFFICULTIES.map((item) => (
@@ -258,7 +260,7 @@ export function ExplorePage() {
                   value={language}
                   onChange={(event) => updateParam('language', event.target.value)}
                   aria-label="Filter by code language"
-                  className="h-9 flex-1 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-semibold text-slate-700 dark:border-white/10 dark:bg-white/5 dark:text-slate-200"
+                  className="h-9 flex-1 rounded-lg border border-white/[0.08] bg-[#101210] px-2.5 text-xs font-semibold text-[#F5F7F5]"
                 >
                   <option value="all">All languages</option>
                   {CORE_LANGUAGES.map((item) => (
@@ -271,7 +273,7 @@ export function ExplorePage() {
                   <button
                     type="button"
                     onClick={resetFilters}
-                    className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-slate-200 text-slate-500 dark:border-white/10 dark:text-slate-300"
+                    className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-white/[0.08] bg-[#101210] text-[#9AA39A]"
                     aria-label="Reset filters"
                   >
                     <FilterX size={15} />
@@ -281,14 +283,14 @@ export function ExplorePage() {
             </div>
 
             <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-              <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+              <p className="font-mono text-xs font-semibold text-[#687068]">
                 Showing{' '}
-                <span className="font-extrabold text-slate-900 dark:text-white">{filtered.length}</span>{' '}
+                <span className="font-extrabold text-[#F5F7F5]">{filtered.length}</span>{' '}
                 of {ALGORITHMS.length} lessons
                 {query && (
                   <span>
                     {' '}
-                    for “<span className="text-slate-800 dark:text-slate-200">{query}</span>”
+                    for “<span className="text-[#D4FF2B]">{query}</span>”
                   </span>
                 )}
               </p>
@@ -306,48 +308,52 @@ export function ExplorePage() {
 
             {filtered.length > 0 ? (
               <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-                {filtered.map((algorithm) => (
-                  <AlgorithmCard key={algorithm.id} algorithm={algorithm} />
+                {filtered.map((algorithm, index) => (
+                  <RevealBlock key={algorithm.id} delay={(index % 3) * 55}>
+                    <AlgorithmCard algorithm={algorithm} />
+                  </RevealBlock>
                 ))}
               </div>
             ) : (
-              <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-16 text-center dark:border-white/15 dark:bg-white/[0.02]">
-                <span className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-slate-100 text-slate-400 dark:bg-white/5 dark:text-slate-500">
+              <div className="obsidian-glass rounded-2xl border-dashed px-6 py-16 text-center">
+                <span className="mx-auto grid h-12 w-12 place-items-center rounded-full border border-white/[0.08] bg-white/[0.04] text-[#D4FF2B]">
                   <SearchX size={22} aria-hidden="true" />
                 </span>
-                <h2 className="mt-4 text-lg font-bold text-slate-900 dark:text-white">
+                <h2 className="mt-4 text-lg font-bold text-[#F5F7F5]">
                   No lessons match those filters
                 </h2>
-                <p className="mx-auto mt-1 max-w-sm text-sm text-slate-500 dark:text-slate-400">
+                <p className="mx-auto mt-1 max-w-sm text-sm text-[#9AA39A]">
                   Try a shorter search term, a different category, or reset everything and start
                   again.
                 </p>
                 <button
                   type="button"
                   onClick={resetFilters}
-                  className="mt-5 inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-xs font-bold text-white transition hover:bg-indigo-500"
+                  className="mt-5 inline-flex items-center gap-2 rounded-lg bg-[#D4FF2B] px-4 py-2 text-xs font-bold text-[#060706] transition hover:bg-[#E2FF66]"
                 >
                   Reset filters <ArrowRight size={14} />
                 </button>
               </div>
             )}
 
-            <div className="mt-10 rounded-2xl border border-indigo-200/70 bg-gradient-to-r from-indigo-50 to-violet-50 p-5 sm:flex sm:items-center sm:justify-between dark:border-indigo-400/20 dark:from-indigo-500/10 dark:to-violet-500/10">
-              <div>
-                <h2 className="text-sm font-bold text-slate-900 dark:text-white">
-                  Missing a language you use?
-                </h2>
-                <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
-                  Tell us which one and we will add it to the roadmap.
-                </p>
-              </div>
-              <Link
-                to="/contact"
-                className="mt-3 inline-flex items-center gap-1.5 text-xs font-bold text-indigo-700 hover:text-indigo-800 sm:mt-0 dark:text-indigo-300"
-              >
-                Request a language <ArrowRight size={13} />
-              </Link>
-            </div>
+            <RevealBlock>
+              <SpotlightCard className="mt-10 rounded-2xl p-5 sm:flex sm:items-center sm:justify-between">
+                <div>
+                  <h2 className="text-sm font-bold text-[#F5F7F5]">
+                    Missing a language you use?
+                  </h2>
+                  <p className="mt-1 text-xs text-[#9AA39A]">
+                    Tell us which one and we will add it to the roadmap.
+                  </p>
+                </div>
+                <Link
+                  to="/contact"
+                  className="mt-3 inline-flex items-center gap-1.5 font-mono text-xs font-bold text-[#D4FF2B] hover:text-[#E2FF66] sm:mt-0"
+                >
+                  Request a language <ArrowRight size={13} />
+                </Link>
+              </SpotlightCard>
+            </RevealBlock>
           </div>
         </div>
       </div>

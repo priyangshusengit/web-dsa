@@ -1,5 +1,10 @@
 import { CheckCircle2, Clock, Mail, MessageSquare, Send, Sparkles } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
+import {
+  MagneticButton,
+  RevealBlock,
+  SpotlightCard,
+} from '../components/motion/ObsidianPrimitives';
 import { LANGUAGES } from '../data/languages';
 
 interface FormState {
@@ -59,28 +64,29 @@ export function ContactPage() {
   };
 
   const inputClass = (field: keyof FormState) =>
-    `mt-1.5 w-full rounded-xl border bg-white px-3.5 py-2.5 text-sm text-slate-800 shadow-sm outline-none transition placeholder:text-slate-400 focus:ring-4 dark:bg-white/5 dark:text-slate-100 dark:placeholder:text-slate-500 ${
+    `mt-1.5 w-full rounded-xl border bg-[#060706]/80 px-3.5 py-2.5 text-sm text-[#F5F7F5] outline-none transition placeholder:text-[#687068] focus:ring-2 ${
       errors[field]
-        ? 'border-rose-300 focus:border-rose-400 focus:ring-rose-500/10 dark:border-rose-400/40'
-        : 'border-slate-200 focus:border-indigo-400 focus:ring-indigo-500/10 dark:border-white/10 dark:focus:border-indigo-400/60'
+        ? 'border-rose-400/50 focus:border-rose-400 focus:ring-rose-500/20'
+        : 'border-white/[0.08] focus:border-[#D4FF2B]/55 focus:ring-[#D4FF2B]/20'
     }`;
 
   return (
     <div>
-      <section className="relative overflow-hidden border-b border-slate-200 bg-white/60 dark:border-white/10 dark:bg-white/[0.02]">
+      <section className="relative overflow-hidden border-b border-white/[0.08] bg-[#060706]/60 backdrop-blur-md">
         <div className="pointer-events-none absolute inset-0 bg-grid" aria-hidden="true" />
         <div
-          className="pointer-events-none absolute -right-20 top-0 h-64 w-64 rounded-full bg-indigo-400/15 blur-3xl dark:bg-indigo-600/10"
+          className="pointer-events-none absolute -right-20 top-0 h-64 w-64 rounded-full bg-[#D4FF2B]/10 blur-3xl"
           aria-hidden="true"
         />
         <div className="relative mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
-          <span className="inline-flex items-center gap-2 rounded-full border border-indigo-200/80 bg-white/80 px-3 py-1.5 text-[11px] font-bold text-indigo-700 shadow-sm dark:border-indigo-400/20 dark:bg-indigo-400/10 dark:text-indigo-300">
+          <span className="inline-flex items-center gap-2 rounded-full border border-[#D4FF2B]/30 bg-[#D4FF2B]/10 px-3 py-1.5 font-mono text-[11px] font-bold text-[#D4FF2B]">
             <MessageSquare size={13} aria-hidden="true" /> We read everything
           </span>
-          <h1 className="mt-4 max-w-2xl text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl dark:text-white">
-            Questions, feedback, or a language request?
+          <h1 className="display-heading mt-4 max-w-2xl text-3xl font-extrabold text-[#F5F7F5] sm:text-4xl">
+            Questions, feedback, or a{' '}
+            <span className="font-editorial-italic text-[1.1em]">language request?</span>
           </h1>
-          <p className="mt-3 max-w-xl text-sm leading-relaxed text-slate-500 sm:text-base dark:text-slate-400">
+          <p className="mt-3 max-w-xl text-sm leading-relaxed text-[#9AA39A] sm:text-base">
             Tell us what you are learning, what was confusing, or which language you want next. It
             directly shapes what we build.
           </p>
@@ -89,185 +95,193 @@ export function ContactPage() {
 
       <div className="mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
         <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-12">
-          <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-white/10 dark:bg-white/[0.03] sm:p-8">
-            {submitted && (
-              <div className="mb-6 flex items-start gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 dark:border-emerald-400/20 dark:bg-emerald-400/10">
-                <CheckCircle2
-                  size={20}
-                  className="mt-0.5 shrink-0 text-emerald-600 dark:text-emerald-300"
-                  aria-hidden="true"
-                />
-                <div>
-                  <p className="text-sm font-bold text-emerald-800 dark:text-emerald-200">
-                    Thanks, {values.name.trim()} — your message passed validation.
-                  </p>
-                  <p className="mt-1 text-xs leading-relaxed text-emerald-700/80 dark:text-emerald-200/80">
-                    This prototype stores nothing yet. Connect a form service or backend before
-                    launch to receive submissions by email.
-                  </p>
-                </div>
-              </div>
-            )}
-
-            <form onSubmit={handleSubmit} noValidate>
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div>
-                  <label htmlFor="contact-name" className="text-xs font-bold text-slate-700 dark:text-slate-200">
-                    Your name
-                  </label>
-                  <input
-                    id="contact-name"
-                    type="text"
-                    value={values.name}
-                    onChange={(event) => update('name', event.target.value)}
-                    placeholder="Ada Lovelace"
-                    aria-invalid={Boolean(errors.name)}
-                    aria-describedby={errors.name ? 'contact-name-error' : undefined}
-                    className={inputClass('name')}
+          <RevealBlock>
+            <section className="obsidian-glass rounded-3xl p-6 shadow-2xl shadow-black/40 sm:p-8">
+              {submitted && (
+                <div className="mb-6 flex items-start gap-3 rounded-2xl border border-[#65A30D]/40 bg-[#1A3310]/45 p-4">
+                  <CheckCircle2
+                    size={20}
+                    className="mt-0.5 shrink-0 text-[#D4FF2B]"
+                    aria-hidden="true"
                   />
-                  {errors.name && (
-                    <p id="contact-name-error" className="mt-1 text-[11px] font-semibold text-rose-600 dark:text-rose-400">
-                      {errors.name}
+                  <div>
+                    <p className="text-sm font-bold text-[#D4FF2B]">
+                      Thanks, {values.name.trim()} — your message passed validation.
+                    </p>
+                    <p className="mt-1 text-xs leading-relaxed text-[#9AA39A]">
+                      This prototype stores nothing yet. Connect a form service or backend before
+                      launch to receive submissions by email.
+                    </p>
+                  </div>
+                </div>
+              )}
+
+              <form onSubmit={handleSubmit} noValidate>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div>
+                    <label htmlFor="contact-name" className="text-xs font-bold text-[#F5F7F5]">
+                      Your name
+                    </label>
+                    <input
+                      id="contact-name"
+                      type="text"
+                      value={values.name}
+                      onChange={(event) => update('name', event.target.value)}
+                      placeholder="Ada Lovelace"
+                      aria-invalid={Boolean(errors.name)}
+                      aria-describedby={errors.name ? 'contact-name-error' : undefined}
+                      className={inputClass('name')}
+                    />
+                    {errors.name && (
+                      <p id="contact-name-error" className="mt-1 text-[11px] font-semibold text-rose-400">
+                        {errors.name}
+                      </p>
+                    )}
+                  </div>
+
+                  <div>
+                    <label htmlFor="contact-email" className="text-xs font-bold text-[#F5F7F5]">
+                      Email address
+                    </label>
+                    <input
+                      id="contact-email"
+                      type="email"
+                      value={values.email}
+                      onChange={(event) => update('email', event.target.value)}
+                      placeholder="you@example.com"
+                      aria-invalid={Boolean(errors.email)}
+                      aria-describedby={errors.email ? 'contact-email-error' : undefined}
+                      className={inputClass('email')}
+                    />
+                    {errors.email && (
+                      <p id="contact-email-error" className="mt-1 text-[11px] font-semibold text-rose-400">
+                        {errors.email}
+                      </p>
+                    )}
+                  </div>
+                </div>
+
+                <div className="mt-4 grid gap-4 sm:grid-cols-2">
+                  <div>
+                    <label htmlFor="contact-topic" className="text-xs font-bold text-[#F5F7F5]">
+                      Topic
+                    </label>
+                    <select
+                      id="contact-topic"
+                      value={values.topic}
+                      onChange={(event) => update('topic', event.target.value)}
+                      className={inputClass('topic')}
+                    >
+                      <option className="bg-[#101210]">General question</option>
+                      <option className="bg-[#101210]">Request a language</option>
+                      <option className="bg-[#101210]">Feedback on a lesson</option>
+                      <option className="bg-[#101210]">Partnership or school use</option>
+                      <option className="bg-[#101210]">Report a bug</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label htmlFor="contact-language" className="text-xs font-bold text-[#F5F7F5]">
+                      Language you use <span className="font-normal text-[#687068]">(optional)</span>
+                    </label>
+                    <select
+                      id="contact-language"
+                      value={values.language}
+                      onChange={(event) => update('language', event.target.value)}
+                      className={inputClass('language')}
+                    >
+                      <option value="" className="bg-[#101210]">Select a language</option>
+                      {LANGUAGES.map((language) => (
+                        <option key={language.id} value={language.name} className="bg-[#101210]">
+                          {language.name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+
+                <div className="mt-4">
+                  <label htmlFor="contact-message" className="text-xs font-bold text-[#F5F7F5]">
+                    Message
+                  </label>
+                  <textarea
+                    id="contact-message"
+                    rows={6}
+                    value={values.message}
+                    onChange={(event) => update('message', event.target.value)}
+                    placeholder="What are you trying to learn? Which part felt unclear?"
+                    aria-invalid={Boolean(errors.message)}
+                    aria-describedby={errors.message ? 'contact-message-error' : undefined}
+                    className={`${inputClass('message')} resize-y`}
+                  />
+                  {errors.message && (
+                    <p id="contact-message-error" className="mt-1 text-[11px] font-semibold text-rose-400">
+                      {errors.message}
                     </p>
                   )}
                 </div>
 
-                <div>
-                  <label htmlFor="contact-email" className="text-xs font-bold text-slate-700 dark:text-slate-200">
-                    Email address
-                  </label>
-                  <input
-                    id="contact-email"
-                    type="email"
-                    value={values.email}
-                    onChange={(event) => update('email', event.target.value)}
-                    placeholder="you@example.com"
-                    aria-invalid={Boolean(errors.email)}
-                    aria-describedby={errors.email ? 'contact-email-error' : undefined}
-                    className={inputClass('email')}
-                  />
-                  {errors.email && (
-                    <p id="contact-email-error" className="mt-1 text-[11px] font-semibold text-rose-600 dark:text-rose-400">
-                      {errors.email}
-                    </p>
-                  )}
-                </div>
-              </div>
-
-              <div className="mt-4 grid gap-4 sm:grid-cols-2">
-                <div>
-                  <label htmlFor="contact-topic" className="text-xs font-bold text-slate-700 dark:text-slate-200">
-                    Topic
-                  </label>
-                  <select
-                    id="contact-topic"
-                    value={values.topic}
-                    onChange={(event) => update('topic', event.target.value)}
-                    className={inputClass('topic')}
-                  >
-                    <option>General question</option>
-                    <option>Request a language</option>
-                    <option>Feedback on a lesson</option>
-                    <option>Partnership or school use</option>
-                    <option>Report a bug</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label htmlFor="contact-language" className="text-xs font-bold text-slate-700 dark:text-slate-200">
-                    Language you use <span className="font-normal text-slate-400">(optional)</span>
-                  </label>
-                  <select
-                    id="contact-language"
-                    value={values.language}
-                    onChange={(event) => update('language', event.target.value)}
-                    className={inputClass('language')}
-                  >
-                    <option value="">Select a language</option>
-                    {LANGUAGES.map((language) => (
-                      <option key={language.id} value={language.name}>
-                        {language.name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-
-              <div className="mt-4">
-                <label htmlFor="contact-message" className="text-xs font-bold text-slate-700 dark:text-slate-200">
-                  Message
-                </label>
-                <textarea
-                  id="contact-message"
-                  rows={6}
-                  value={values.message}
-                  onChange={(event) => update('message', event.target.value)}
-                  placeholder="What are you trying to learn? Which part felt unclear?"
-                  aria-invalid={Boolean(errors.message)}
-                  aria-describedby={errors.message ? 'contact-message-error' : undefined}
-                  className={`${inputClass('message')} resize-y`}
-                />
-                {errors.message && (
-                  <p id="contact-message-error" className="mt-1 text-[11px] font-semibold text-rose-600 dark:text-rose-400">
-                    {errors.message}
+                <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                  <p className="font-mono text-[10px] leading-relaxed text-[#687068]">
+                    Prototype form — validation runs locally. Connect a backend or form service to
+                    receive messages.
                   </p>
-                )}
-              </div>
-
-              <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <p className="text-[10px] leading-relaxed text-slate-400 dark:text-slate-500">
-                  Prototype form — validation runs locally. Connect a backend or form service to
-                  receive messages.
-                </p>
-                <button
-                  type="submit"
-                  className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-5 text-sm font-bold text-white shadow-lg shadow-indigo-500/20 transition hover:from-indigo-500 hover:to-violet-500"
-                >
-                  <Send size={15} aria-hidden="true" /> Send message
-                </button>
-              </div>
-            </form>
-          </section>
+                  <MagneticButton
+                    type="submit"
+                    className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-[#D4FF2B] px-5 text-sm font-bold text-[#060706] shadow-[0_0_24px_rgba(212,255,43,0.22)] transition-colors hover:bg-[#E2FF66]"
+                  >
+                    <Send size={15} aria-hidden="true" /> Send message
+                  </MagneticButton>
+                </div>
+              </form>
+            </section>
+          </RevealBlock>
 
           <aside className="space-y-4">
-            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-white/10 dark:bg-white/[0.03]">
-              <span className="grid h-9 w-9 place-items-center rounded-lg bg-indigo-50 text-indigo-600 dark:bg-indigo-400/10 dark:text-indigo-300">
-                <Mail size={17} aria-hidden="true" />
-              </span>
-              <h2 className="mt-3 text-sm font-bold text-slate-900 dark:text-white">Email us</h2>
-              <a
-                href="mailto:hello@codelearn.dev"
-                className="mt-1 block text-sm font-semibold text-indigo-600 hover:text-indigo-700 dark:text-indigo-300"
-              >
-                hello@codelearn.dev
-              </a>
-              <p className="mt-2 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
-                Replace this address with your own business email before launch.
-              </p>
-            </div>
+            <RevealBlock delay={60}>
+              <SpotlightCard className="rounded-2xl p-5">
+                <span className="grid h-9 w-9 place-items-center rounded-lg border border-[#D4FF2B]/30 bg-[#D4FF2B]/10 text-[#D4FF2B]">
+                  <Mail size={17} aria-hidden="true" />
+                </span>
+                <h2 className="mt-3 text-sm font-bold text-[#F5F7F5]">Email us</h2>
+                <a
+                  href="mailto:hello@codelearn.dev"
+                  className="mt-1 block font-mono text-sm font-semibold text-[#D4FF2B] hover:text-[#E2FF66]"
+                >
+                  hello@codelearn.dev
+                </a>
+                <p className="mt-2 text-xs leading-relaxed text-[#9AA39A]">
+                  Replace this address with your own business email before launch.
+                </p>
+              </SpotlightCard>
+            </RevealBlock>
 
-            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-white/10 dark:bg-white/[0.03]">
-              <span className="grid h-9 w-9 place-items-center rounded-lg bg-emerald-50 text-emerald-600 dark:bg-emerald-400/10 dark:text-emerald-300">
-                <Clock size={17} aria-hidden="true" />
-              </span>
-              <h2 className="mt-3 text-sm font-bold text-slate-900 dark:text-white">Response time</h2>
-              <p className="mt-1 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
-                We aim to reply within two business days. Language requests are reviewed weekly.
-              </p>
-            </div>
+            <RevealBlock delay={100}>
+              <SpotlightCard className="rounded-2xl p-5">
+                <span className="grid h-9 w-9 place-items-center rounded-lg border border-[#65A30D]/40 bg-[#1A3310]/60 text-[#D4FF2B]">
+                  <Clock size={17} aria-hidden="true" />
+                </span>
+                <h2 className="mt-3 text-sm font-bold text-[#F5F7F5]">Response time</h2>
+                <p className="mt-1 text-xs leading-relaxed text-[#9AA39A]">
+                  We aim to reply within two business days. Language requests are reviewed weekly.
+                </p>
+              </SpotlightCard>
+            </RevealBlock>
 
-            <div className="rounded-2xl border border-indigo-200/70 bg-gradient-to-br from-indigo-50 to-violet-50 p-5 dark:border-indigo-400/20 dark:from-indigo-500/10 dark:to-violet-500/10">
-              <span className="grid h-9 w-9 place-items-center rounded-lg bg-white/80 text-indigo-600 dark:bg-white/10 dark:text-indigo-300">
-                <Sparkles size={17} aria-hidden="true" />
-              </span>
-              <h2 className="mt-3 text-sm font-bold text-slate-900 dark:text-white">
-                Requesting a language?
-              </h2>
-              <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
-                Include the algorithm you want it for and your experience level. It helps us
-                prioritise the right lesson.
-              </p>
-            </div>
+            <RevealBlock delay={140}>
+              <SpotlightCard className="rounded-2xl border-[#D4FF2B]/25 bg-[#D4FF2B]/[0.06] p-5">
+                <span className="grid h-9 w-9 place-items-center rounded-lg border border-[#D4FF2B]/30 bg-[#D4FF2B]/15 text-[#D4FF2B]">
+                  <Sparkles size={17} aria-hidden="true" />
+                </span>
+                <h2 className="mt-3 text-sm font-bold text-[#F5F7F5]">
+                  Requesting a language?
+                </h2>
+                <p className="mt-1 text-xs leading-relaxed text-[#9AA39A]">
+                  Include the algorithm you want it for and your experience level. It helps us
+                  prioritise the right lesson.
+                </p>
+              </SpotlightCard>
+            </RevealBlock>
           </aside>
         </div>
       </div>

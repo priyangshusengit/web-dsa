@@ -24,7 +24,7 @@ function CompilerRoute() {
           <p
             role="status"
             aria-live="polite"
-            className="rounded-2xl border border-slate-200 bg-white px-5 py-3 text-xs font-bold text-slate-500 shadow-sm dark:border-white/10 dark:bg-white/[0.03] dark:text-slate-400"
+            className="obsidian-glass rounded-2xl px-5 py-3 font-mono text-xs font-bold text-[#D4FF2B]"
           >
             Loading the compiler…
           </p>

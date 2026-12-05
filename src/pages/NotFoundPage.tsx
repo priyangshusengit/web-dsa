@@ -1,34 +1,35 @@
 import { ArrowLeft, Compass } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { MagneticLink } from '../components/motion/ObsidianPrimitives';
 
 export function NotFoundPage() {
   return (
     <section className="relative overflow-hidden">
       <div className="pointer-events-none absolute inset-0 bg-grid" aria-hidden="true" />
       <div className="relative mx-auto flex min-h-[60vh] w-full max-w-3xl flex-col items-center justify-center px-4 py-20 text-center sm:px-6">
-        <span className="grid h-16 w-16 place-items-center rounded-2xl bg-indigo-50 text-indigo-600 dark:bg-indigo-400/10 dark:text-indigo-300">
+        <span className="grid h-16 w-16 place-items-center rounded-2xl border border-[#D4FF2B]/30 bg-[#D4FF2B]/10 text-[#D4FF2B]">
           <Compass size={30} aria-hidden="true" />
         </span>
-        <p className="mt-6 font-mono text-sm font-bold text-indigo-500 dark:text-indigo-400">
+        <p className="mt-6 font-mono text-sm font-bold text-[#D4FF2B]">
           404 / not found
         </p>
-        <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl dark:text-white">
+        <h1 className="display-heading mt-2 text-3xl font-extrabold text-[#F5F7F5] sm:text-4xl">
           This page ran off the graph.
         </h1>
-        <p className="mt-3 max-w-md text-sm leading-relaxed text-slate-500 dark:text-slate-400">
+        <p className="mt-3 max-w-md text-sm leading-relaxed text-[#9AA39A]">
           The lesson or page you are looking for does not exist. Head back to the library and pick a
           different starting point.
         </p>
         <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-          <Link
+          <MagneticLink
             to="/explore"
-            className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-slate-900 px-5 text-sm font-bold text-white transition hover:bg-slate-800 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-100"
+            className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-[#D4FF2B] px-5 text-sm font-bold text-[#060706] transition hover:bg-[#E2FF66]"
           >
             Browse lessons
-          </Link>
+          </MagneticLink>
           <Link
             to="/"
-            className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-5 text-sm font-bold text-slate-700 transition hover:border-slate-300 dark:border-white/10 dark:bg-white/5 dark:text-slate-200 dark:hover:border-white/20"
+            className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-white/[0.08] bg-[#101210]/80 px-5 text-sm font-bold text-[#F5F7F5] transition hover:border-[#D4FF2B]/35"
           >
             <ArrowLeft size={15} /> Back home
           </Link>

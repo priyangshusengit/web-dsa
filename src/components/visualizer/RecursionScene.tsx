@@ -5,14 +5,14 @@ export function RecursionScene({ step }: { step: RecursionStep }) {
 
   return (
     <div>
-      <div className="mb-3 flex items-center justify-between text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400 dark:text-slate-500">
+      <div className="mb-3 flex items-center justify-between font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-[#687068]">
         <span>Call stack</span>
         <span>{step.stack.length} frame{step.stack.length === 1 ? '' : 's'}</span>
       </div>
 
       <div className="scrollbar-thin max-h-64 space-y-1.5 overflow-auto pr-1">
         {frames.length === 0 ? (
-          <div className="grid h-24 place-items-center rounded-xl border border-dashed border-slate-300 text-xs font-semibold text-slate-400 dark:border-white/10 dark:text-slate-500">
+          <div className="grid h-24 place-items-center rounded-xl border border-dashed border-white/15 font-mono text-xs font-semibold text-[#687068]">
             The stack is empty
           </div>
         ) : (
@@ -20,10 +20,10 @@ export function RecursionScene({ step }: { step: RecursionStep }) {
             const isTop = index === 0;
             const style =
               frame.phase === 'returned'
-                ? 'border-emerald-300 bg-emerald-50 text-emerald-800 dark:border-emerald-400/30 dark:bg-emerald-400/10 dark:text-emerald-200'
+                ? 'border-[#65A30D]/45 bg-[#1A3310]/45 text-[#D4FF2B]'
                 : frame.phase === 'waiting'
-                  ? 'border-slate-200 bg-white text-slate-500 dark:border-white/10 dark:bg-white/[0.03] dark:text-slate-400'
-                  : 'border-violet-300 bg-violet-50 text-violet-800 shadow-sm dark:border-violet-400/30 dark:bg-violet-400/10 dark:text-violet-200';
+                  ? 'border-white/[0.08] bg-white/[0.03] text-[#9AA39A]'
+                  : 'border-[#D4FF2B]/45 bg-[#D4FF2B]/12 text-[#F5F7F5] shadow-sm';
             return (
               <div
                 key={frame.id}
@@ -33,17 +33,17 @@ export function RecursionScene({ step }: { step: RecursionStep }) {
                   <span className="font-mono text-xs font-bold">{frame.label}</span>
                   <div className="flex items-center gap-1.5">
                     {isTop && (
-                      <span className="rounded bg-black/5 px-1.5 py-0.5 text-[8px] font-bold uppercase tracking-wide dark:bg-white/10">
+                      <span className="rounded bg-[#D4FF2B]/20 px-1.5 py-0.5 font-mono text-[8px] font-bold uppercase tracking-wide text-[#D4FF2B]">
                         top
                       </span>
                     )}
-                    <span className="text-[9px] font-bold uppercase tracking-wide opacity-70">
+                    <span className="font-mono text-[9px] font-bold uppercase tracking-wide opacity-75">
                       {frame.phase}
                     </span>
                   </div>
                 </div>
                 {frame.result !== undefined && (
-                  <p className="mt-0.5 font-mono text-[11px] opacity-80">returns {frame.result}</p>
+                  <p className="mt-0.5 font-mono text-[11px] opacity-85">returns {frame.result}</p>
                 )}
               </div>
             );
@@ -52,15 +52,15 @@ export function RecursionScene({ step }: { step: RecursionStep }) {
       </div>
 
       {step.result !== undefined && (
-        <div className="mt-4 flex items-center justify-between rounded-xl border border-emerald-300/70 bg-emerald-50 px-4 py-2.5 dark:border-emerald-400/30 dark:bg-emerald-400/10">
-          <span className="text-xs font-semibold text-emerald-700 dark:text-emerald-300">Result</span>
-          <span className="font-mono text-xl font-extrabold text-emerald-700 dark:text-emerald-300">
+        <div className="mt-4 flex items-center justify-between rounded-xl border border-[#D4FF2B]/40 bg-[#D4FF2B]/15 px-4 py-2.5">
+          <span className="font-mono text-xs font-semibold text-[#D4FF2B]">Result</span>
+          <span className="font-mono text-xl font-extrabold text-[#D4FF2B]">
             {step.result}
           </span>
         </div>
       )}
 
-      <p className="mt-3 text-center text-[10px] font-medium text-slate-400 dark:text-slate-500">
+      <p className="mt-3 text-center text-[10px] font-medium text-[#687068]">
         Each call pushes a new frame. Results return as the stack unwinds.
       </p>
     </div>

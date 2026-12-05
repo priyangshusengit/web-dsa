@@ -5,14 +5,14 @@ import type { CodeNote, LanguageId } from '../data/types';
 import { highlightCode, type TokenType } from '../lib/highlight';
 
 export const TOKEN_CLASS: Record<TokenType, string> = {
-  plain: 'text-slate-200',
-  keyword: 'text-fuchsia-300',
+  plain: 'text-[#F5F7F5]',
+  keyword: 'text-[#D4FF2B]',
   string: 'text-emerald-300',
   number: 'text-amber-300',
-  comment: 'text-slate-500 italic',
-  function: 'text-sky-300',
-  operator: 'text-slate-400',
-  meta: 'text-violet-300',
+  comment: 'text-[#687068] italic',
+  function: 'text-lime-200',
+  operator: 'text-[#8A938A]',
+  meta: 'text-emerald-200',
 };
 
 interface CodeBlockProps {
@@ -76,19 +76,19 @@ export function CodeBlock({
   const displayName = filename ?? (languageMeta ? `example${languageMeta.extension}` : 'pseudocode.txt');
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-slate-800 bg-[#0b1220] shadow-2xl shadow-slate-950/20">
-      <div className="flex items-center gap-3 border-b border-white/5 bg-white/[0.025] px-4 py-2.5">
+    <div className="overflow-hidden rounded-2xl border border-white/[0.08] bg-[#0B0D0B]/95 shadow-2xl shadow-black/50 backdrop-blur-xl">
+      <div className="flex items-center gap-3 border-b border-white/[0.08] bg-white/[0.02] px-4 py-2.5">
         <div className="flex items-center gap-1.5" aria-hidden="true">
-          <span className="h-2.5 w-2.5 rounded-full bg-rose-400/80" />
-          <span className="h-2.5 w-2.5 rounded-full bg-amber-400/80" />
-          <span className="h-2.5 w-2.5 rounded-full bg-emerald-400/80" />
+          <span className="h-2.5 w-2.5 rounded-full bg-white/20" />
+          <span className="h-2.5 w-2.5 rounded-full bg-white/20" />
+          <span className="h-2.5 w-2.5 rounded-full bg-[#D4FF2B]/80" />
         </div>
-        <div className="flex min-w-0 flex-1 items-center gap-2 text-[11px] text-slate-400">
-          <TerminalSquare size={13} className="shrink-0 text-slate-500" aria-hidden="true" />
+        <div className="flex min-w-0 flex-1 items-center gap-2 text-[11px] text-[#9AA39A]">
+          <TerminalSquare size={13} className="shrink-0 text-[#687068]" aria-hidden="true" />
           <span className="truncate font-mono">{displayName}</span>
           {languageMeta && (
             <span
-              className="hidden shrink-0 rounded px-1.5 py-0.5 text-[10px] font-bold sm:inline"
+              className="hidden shrink-0 rounded px-1.5 py-0.5 font-mono text-[10px] font-bold sm:inline"
               style={{ color: languageMeta.color, backgroundColor: `${languageMeta.color}18` }}
             >
               {languageMeta.name}
@@ -98,10 +98,10 @@ export function CodeBlock({
         <button
           type="button"
           onClick={handleCopy}
-          className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-white/10 bg-white/5 px-2.5 py-1.5 text-[11px] font-semibold text-slate-300 transition hover:bg-white/10 hover:text-white"
+          className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-white/[0.08] bg-white/[0.04] px-2.5 py-1.5 font-mono text-[11px] font-semibold text-[#9AA39A] transition hover:border-[#D4FF2B]/35 hover:text-[#D4FF2B]"
           aria-label={copied ? 'Code copied' : `Copy ${label}`}
         >
-          {copied ? <Check size={13} className="text-emerald-400" /> : <Copy size={13} />}
+          {copied ? <Check size={13} className="text-[#D4FF2B]" /> : <Copy size={13} />}
           {copied ? 'Copied' : 'Copy'}
         </button>
       </div>
@@ -117,14 +117,14 @@ export function CodeBlock({
                 <div
                   key={lineNumber}
                   className={`flex min-h-6 transition-colors ${
-                    isActive ? 'bg-indigo-500/12' : 'hover:bg-white/[0.03]'
-                  } ${lineNumber === 1 ? '' : ''}`}
+                    isActive ? 'bg-[#D4FF2B]/[0.08]' : 'hover:bg-white/[0.025]'
+                  }`}
                   onClick={() => hasNote && setActiveLine(lineNumber)}
                   style={{ cursor: hasNote ? 'pointer' : 'default' }}
                 >
                   <span
-                    className={`sticky left-0 w-11 shrink-0 select-none border-r border-white/5 bg-[#0b1220] pr-3 text-right text-[11px] ${
-                      isActive ? 'text-indigo-300' : 'text-slate-600'
+                    className={`sticky left-0 w-11 shrink-0 select-none border-r border-white/[0.06] bg-[#0B0D0B] pr-3 text-right text-[11px] ${
+                      isActive ? 'text-[#D4FF2B]' : 'text-[#687068]'
                     }`}
                     aria-hidden="true"
                   >
@@ -139,7 +139,7 @@ export function CodeBlock({
                   </span>
                   {hasNote && (
                     <span
-                      className="mr-3 self-center rounded-full bg-indigo-400/15 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-indigo-300"
+                      className="mr-3 self-center rounded-full border border-[#D4FF2B]/30 bg-[#D4FF2B]/10 px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wide text-[#D4FF2B]"
                       aria-hidden="true"
                     >
                       note
@@ -153,8 +153,8 @@ export function CodeBlock({
       </div>
 
       {notes.length > 0 && (
-        <div className="border-t border-white/5 bg-white/[0.02] px-4 py-3">
-          <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.16em] text-slate-500">
+        <div className="border-t border-white/[0.08] bg-white/[0.02] px-4 py-3">
+          <p className="mb-2 font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-[#687068]">
             Line-by-line notes
           </p>
           <div className="grid gap-1.5">
@@ -165,11 +165,11 @@ export function CodeBlock({
                 onClick={() => setActiveLine(note.line)}
                 className={`flex items-start gap-2.5 rounded-lg px-2 py-1.5 text-left text-xs transition ${
                   activeLine === note.line
-                    ? 'bg-indigo-500/10 text-slate-200'
-                    : 'text-slate-400 hover:bg-white/[0.04] hover:text-slate-200'
+                    ? 'border border-[#D4FF2B]/25 bg-[#D4FF2B]/[0.08] text-[#F5F7F5]'
+                    : 'border border-transparent text-[#9AA39A] hover:bg-white/[0.04] hover:text-[#F5F7F5]'
                 }`}
               >
-                <span className="mt-px shrink-0 rounded bg-white/5 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-indigo-300">
+                <span className="mt-px shrink-0 rounded border border-[#D4FF2B]/25 bg-[#D4FF2B]/10 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[#D4FF2B]">
                   L{note.line}
                 </span>
                 <span className="leading-relaxed">{note.text}</span>
