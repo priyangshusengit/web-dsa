@@ -25,25 +25,57 @@ export class CompilerApiError extends Error {
   }
 }
 
-async function readError(response: Response): Promise<string> {
+async function readError(response: Response): Promise<{ message: string; code: string }> {
   try {
     const data: unknown = await response.json();
     if (data && typeof data === 'object') {
       const error = (data as { error?: unknown }).error;
       if (error && typeof error === 'object') {
         const message = (error as { message?: unknown }).message;
-        if (typeof message === 'string' && message.trim()) return message;
+        const code = (error as { code?: unknown }).code;
+        if (typeof message === 'string' && message.trim()) {
+          return {
+            message,
+            code: typeof code === 'string' && code.trim() ? code : 'REQUEST_FAILED',
+          };
+        }
       }
       const message = (data as { message?: unknown }).message;
-      if (typeof message === 'string' && message.trim()) return message;
+      if (typeof message === 'string' && message.trim()) {
+        return { message, code: 'REQUEST_FAILED' };
+      }
     }
   } catch {
     // Fall through to the status-based message.
   }
-  if (response.status === 413) return 'That program is too large to run. Keep source under 50 KB.';
-  if (response.status === 429) return 'Too many runs right now. Wait a moment and try again.';
-  if (response.status >= 500) return 'The compiler service is having trouble. Please try again.';
-  return `The compiler request failed (${response.status}).`;
+  if (response.status === 413) {
+    return {
+      message: 'That program is too large to run. Keep source under 50 KB.',
+      code: 'REQUEST_FAILED',
+    };
+  }
+  if (response.status === 429) {
+    return {
+      message: 'Too many runs right now. Wait a moment and try again.',
+      code: 'REQUEST_FAILED',
+    };
+  }
+  if (response.status === 503) {
+    return {
+      message: 'Could not reach the compiler backend. Start it with "npm run server:dev" and try again.',
+      code: 'NETWORK_ERROR',
+    };
+  }
+  if (response.status >= 500) {
+    return {
+      message: 'The compiler service is having trouble. Make sure the backend is running ("npm run server:dev") and try again.',
+      code: 'NETWORK_ERROR',
+    };
+  }
+  return {
+    message: `The compiler request failed (${response.status}).`,
+    code: 'REQUEST_FAILED',
+  };
 }
 
 function parseRunResult(payload: unknown): RunResult {
@@ -87,7 +119,12 @@ async function postJson(url: string, body: unknown, signal?: AbortSignal): Promi
     );
   }
   if (!response.ok) {
-    throw new CompilerApiError(await readError(response), response.status, 'REQUEST_FAILED');
+    const parsed = await readError(response);
+    throw new CompilerApiError(
+      parsed.message,
+      response.status,
+      parsed.code === 'BACKEND_OFFLINE' ? 'NETWORK_ERROR' : parsed.code,
+    );
   }
   return response;
 }

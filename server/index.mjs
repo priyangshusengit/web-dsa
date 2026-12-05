@@ -8,6 +8,7 @@ import { aiLimiter, runLimiter } from './lib/rateLimit.mjs';
 import { supportedLanguages, validateAiRequest, validateRunRequest } from './lib/validation.mjs';
 import { runWithPiston } from './providers/piston.mjs';
 import { runWithJudge0 } from './providers/judge0.mjs';
+import { runWithGodbolt } from './providers/godbolt.mjs';
 import { reviewWithGemini } from './ai/gemini.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -96,9 +97,11 @@ app.post('/api/run', runLimiter, async (req, res, next) => {
       result = await runWithPiston({ language, source, stdin });
     } else if (config.executionProvider === 'judge0') {
       result = await runWithJudge0({ language, source, stdin });
+    } else if (config.executionProvider === 'godbolt') {
+      result = await runWithGodbolt({ language, source, stdin });
     } else {
       throw new SandboxError(
-        `Unknown EXECUTION_PROVIDER "${config.executionProvider}". Use "piston" or "judge0".`,
+        `Unknown EXECUTION_PROVIDER "${config.executionProvider}". Use "godbolt", "piston", or "judge0".`,
         { status: 500, code: 'BAD_PROVIDER_CONFIG' },
       );
     }
@@ -140,6 +143,16 @@ app.use((req, res) => {
 
 app.use((error, _req, res, _next) => {
   if (res.headersSent) return;
+
+  if (error?.type === 'entity.parse.failed') {
+    res.status(400).json({
+      error: {
+        code: 'INVALID_JSON',
+        message: 'The request body must be valid JSON.',
+      },
+    });
+    return;
+  }
 
   if (error?.type === 'entity.too.large') {
     res.status(413).json({

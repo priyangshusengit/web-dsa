@@ -549,7 +549,12 @@ export function CompilerPage() {
     });
   };
 
-  const providerLabel = executionProvider === 'judge0' ? 'Judge0' : 'Piston';
+  const providerLabel =
+    executionProvider === 'judge0'
+      ? 'Judge0'
+      : executionProvider === 'godbolt'
+        ? 'Godbolt'
+        : 'Piston';
   const serverChip =
     serverState === 'online'
       ? { label: `Backend online · ${providerLabel}`, tone: 'good' as const }
