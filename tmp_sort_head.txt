@@ -1,0 +1,220 @@
+﻿import type { Algorithm } from '../types';
+
+export const sortingAlgorithms: Algorithm[] = [
+  {
+    id: 'bubble-sort',
+    title: 'Bubble Sort',
+    category: 'sorting',
+    difficulty: 'Beginner',
+    summary:
+      'Repeatedly compare neighbouring values and swap them when they are out of order. The largest value â€œbubblesâ€ to the end on every pass.',
+    analogy:
+      'Imagine a line of people ordered by height. You walk down the line comparing each pair of neighbours: if the taller person is on the left, they swap places. After one walk, the tallest person is at the end. Repeat until everyone is in order.',
+    howItWorks:
+      'Bubble sort makes several passes over the array. During a pass it compares every adjacent pair and swaps them if the left value is larger. After the first pass the biggest value is guaranteed to be at the last position, after the second pass the next biggest is in place, and so on. If a full pass happens with zero swaps, the array is already sorted and the algorithm stops early.',
+    steps: [
+      'Start at index 0 and compare the first two values.',
+      'If the left value is greater than the right value, swap them.',
+      'Move one position to the right and repeat until the end of the unsorted section.',
+      'After each pass, shrink the unsorted section by one from the right.',
+      'Stop when a pass makes no swaps, or when only one item remains.',
+    ],
+    complexity: {
+      best: 'O(n)',
+      average: 'O(nÂ²)',
+      worst: 'O(nÂ²)',
+      space: 'O(1)',
+      note: 'The best case happens when the array is already sorted and the early-exit flag is used. Bubble sort is stable and in-place but rarely the fastest choice in practice.',
+    },
+    useCases: [
+      'Teaching comparison-based sorting and algorithm analysis',
+      'Sorting tiny arrays where simplicity matters more than speed',
+      'Detecting whether an array is already sorted',
+    ],
+    walkthrough: [
+      {
+        title: 'Track the unsorted boundary',
+        detail:
+          'The outer loop runs from 0 to n - 2. After pass i, the last i + 1 items are already in their final positions, so the inner loop can stop earlier every time.',
+      },
+      {
+        title: 'Compare neighbours',
+        detail:
+          'The inner loop reads arr[j] and arr[j + 1]. Swapping when the left value is larger pushes the largest remaining value towards the end of the array.',
+      },
+      {
+        title: 'Early exit',
+        detail:
+          'The swapped flag records whether the pass changed anything. If nothing moved, the array must already be sorted, so the function returns immediately.',
+      },
+    ],
+    pseudocode: `procedure bubbleSort(A)
+  n â† length(A)
+  for i â† 0 to n - 2 do
+    swapped â† false
+    for j â† 0 to n - 2 - i do
+      if A[j] > A[j + 1] then
+        swap A[j], A[j + 1]
+        swapped â† true
+    if swapped = false then
+      break
+  return A`,
+    visualizer: { kind: 'bars', data: [5, 1, 4, 2, 8] },
+    tags: ['sorting', 'in-place', 'stable', 'comparison'],
+    implementations: {
+      python: {
+        code: `def bubble_sort(arr):
+    n = len(arr)
+    for i in range(n - 1):
+        swapped = False
+        for j in range(n - 1 - i):
+            if arr[j] > arr[j + 1]:
+                arr[j], arr[j + 1] = arr[j + 1], arr[j]
+                swapped = True
+        if not swapped:
+            break
+    return arr
+
+print(bubble_sort([5, 1, 4, 2, 8]))`,
+        notes: [
+          { line: 4, text: 'Reset the flag at the start of every pass.' },
+          { line: 6, text: 'Compare the current value with its right-hand neighbour.' },
+          { line: 7, text: 'Python can swap two values on one line without a temporary variable.' },
+          { line: 9, text: 'If nothing swapped, the array is already sorted â€” stop early.' },
+        ],
+      },
+      javascript: {
+        code: `function bubbleSort(arr) {
+  const n = arr.length;
+  for (let i = 0; i < n - 1; i++) {
+    let swapped = false;
+    for (let j = 0; j < n - 1 - i; j++) {
+      if (arr[j] > arr[j + 1]) {
+        [arr[j], arr[j + 1]] = [arr[j + 1], arr[j]];
+        swapped = true;
+      }
+    }
+    if (!swapped) break;
+  }
+  return arr;
+}
+
+console.log(bubbleSort([5, 1, 4, 2, 8]));`,
+        notes: [
+          { line: 4, text: 'Did this pass change anything? We check that before another pass.' },
+          { line: 6, text: 'Compare each pair of neighbours in the unsorted section.' },
+          { line: 7, text: 'Array destructuring swaps both values in a single statement.' },
+          { line: 11, text: 'No swaps means the array is sorted, so we leave the loop early.' },
+        ],
+      },
+      typescript: {
+        code: `function bubbleSort(arr: number[]): number[] {
+  const n = arr.length;
+  for (let i = 0; i < n - 1; i++) {
+    let swapped = false;
+    for (let j = 0; j < n - 1 - i; j++) {
+      if (arr[j] > arr[j + 1]) {
+        [arr[j], arr[j + 1]] = [arr[j + 1], arr[j]];
+        swapped = true;
+      }
+    }
+    if (!swapped) break;
+  }
+  return arr;
+}
+
+console.log(bubbleSort([5, 1, 4, 2, 8]));`,
+      },
+      java: {
+        code: `import java.util.Arrays;
+
+public class BubbleSort {
+    public static int[] bubbleSort(int[] arr) {
+        int n = arr.length;
+        for (int i = 0; i < n - 1; i++) {
+            boolean swapped = false;
+            for (int j = 0; j < n - 1 - i; j++) {
+                if (arr[j] > arr[j + 1]) {
+                    int temp = arr[j];
+                    arr[j] = arr[j + 1];
+                    arr[j + 1] = temp;
+                    swapped = true;
+                }
+            }
+            if (!swapped) break;
+        }
+        return arr;
+    }
+
+    public static void main(String[] args) {
+        int[] values = {5, 1, 4, 2, 8};
+        System.out.println(Arrays.toString(bubbleSort(values)));
+    }
+}`,
+      },
+      cpp: {
+        code: `#include <iostream>
+#include <vector>
+using namespace std;
+
+vector<int> bubbleSort(vector<int> arr) {
+    int n = arr.size();
+    for (int i = 0; i < n - 1; ++i) {
+        bool swapped = false;
+        for (int j = 0; j < n - 1 - i; ++j) {
+            if (arr[j] > arr[j + 1]) {
+                swap(arr[j], arr[j + 1]);
+                swapped = true;
+            }
+        }
+        if (!swapped) break;
+    }
+    return arr;
+}
+
+int main() {
+    vector<int> values = {5, 1, 4, 2, 8};
+    for (int value : bubbleSort(values)) cout << value << " ";
+    return 0;
+}`,
+      },
+      go: {
+        code: `package main
+
+import "fmt"
+
+func bubbleSort(arr []int) []int {
+	n := len(arr)
+	for i := 0; i < n-1; i++ {
+		swapped := false
+		for j := 0; j < n-1-i; j++ {
+			if arr[j] > arr[j+1] {
+				arr[j], arr[j+1] = arr[j+1], arr[j]
+				swapped = true
+			}
+		}
+		if !swapped {
+			break
+		}
+	}
+	return arr
+}
+
+func main() {
+	fmt.Println(bubbleSort([]int{5, 1, 4, 2, 8}))
+}`,
+      },
+    },
+  },
+  {
+    id: 'selection-sort',
+    title: 'Selection Sort',
+    category: 'sorting',
+    difficulty: 'Beginner',
+    summary:
+      'Find the smallest remaining value and place it at the front of the unsorted section. Repeat until the whole array is ordered.',
+    analogy:
+      'You have a hand of cards and want to arrange them. Scan the whole hand for the smallest card, move it to the far left, then scan the rest for the next smallest, and so on.',
+    howItWorks:
+      'Selection sort splits the array into a sorted prefix and an unsorted suffix. On each pass it scans the unsorted suffix to find the minimum value, then swaps that minimum into the first position of the suffix. The sorted prefix grows by one every pass, so after n - 1 passes the array is sorted.',
+    steps: [

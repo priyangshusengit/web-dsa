@@ -1,0 +1,167 @@
+import type { AiDebugRequest, AiReview, FinishedRunStatus, RunResult } from './types';
+import { parseAiReview } from './aiValidation';
+
+export interface CompilerHealth {
+  aiConfigured: boolean;
+  executionProvider: string;
+}
+
+const RUN_STATUSES: FinishedRunStatus[] = [
+  'Success',
+  'Compile Error',
+  'Runtime Error',
+  'Time Limit Exceeded',
+];
+
+export class CompilerApiError extends Error {
+  status: number;
+  code: string;
+
+  constructor(message: string, status = 0, code = 'NETWORK_ERROR') {
+    super(message);
+    this.name = 'CompilerApiError';
+    this.status = status;
+    this.code = code;
+  }
+}
+
+async function readError(response: Response): Promise<string> {
+  try {
+    const data: unknown = await response.json();
+    if (data && typeof data === 'object') {
+      const error = (data as { error?: unknown }).error;
+      if (error && typeof error === 'object') {
+        const message = (error as { message?: unknown }).message;
+        if (typeof message === 'string' && message.trim()) return message;
+      }
+      const message = (data as { message?: unknown }).message;
+      if (typeof message === 'string' && message.trim()) return message;
+    }
+  } catch {
+    // Fall through to the status-based message.
+  }
+  if (response.status === 413) return 'That program is too large to run. Keep source under 50 KB.';
+  if (response.status === 429) return 'Too many runs right now. Wait a moment and try again.';
+  if (response.status >= 500) return 'The compiler service is having trouble. Please try again.';
+  return `The compiler request failed (${response.status}).`;
+}
+
+function parseRunResult(payload: unknown): RunResult {
+  if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
+    throw new CompilerApiError('The compiler returned an unexpected response.', 502, 'BAD_RESPONSE');
+  }
+  const value = payload as Record<string, unknown>;
+  const status = RUN_STATUSES.includes(value.status as FinishedRunStatus)
+    ? (value.status as FinishedRunStatus)
+    : null;
+  if (!status) {
+    throw new CompilerApiError('The compiler returned an unknown status.', 502, 'BAD_RESPONSE');
+  }
+  return {
+    status,
+    stdout: typeof value.stdout === 'string' ? value.stdout : '',
+    stderr: typeof value.stderr === 'string' ? value.stderr : '',
+    compile_output: typeof value.compile_output === 'string' ? value.compile_output : '',
+    exit_code: typeof value.exit_code === 'number' ? value.exit_code : null,
+    time: typeof value.time === 'number' ? value.time : null,
+    memory: typeof value.memory === 'number' ? value.memory : null,
+    provider: typeof value.provider === 'string' ? value.provider : undefined,
+  };
+}
+
+async function postJson(url: string, body: unknown, signal?: AbortSignal): Promise<Response> {
+  let response: Response;
+  try {
+    response = await fetch(url, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(body),
+      signal,
+    });
+  } catch (error) {
+    if (error instanceof DOMException && error.name === 'AbortError') throw error;
+    throw new CompilerApiError(
+      'Could not reach the compiler service. Start the backend with "npm run server:dev" and try again.',
+      0,
+      'NETWORK_ERROR',
+    );
+  }
+  if (!response.ok) {
+    throw new CompilerApiError(await readError(response), response.status, 'REQUEST_FAILED');
+  }
+  return response;
+}
+
+export async function getCompilerHealth(signal?: AbortSignal): Promise<CompilerHealth> {
+  let response: Response;
+  try {
+    response = await fetch('/api/health', { signal, cache: 'no-store' });
+  } catch (error) {
+    if (error instanceof DOMException && error.name === 'AbortError') throw error;
+    throw new CompilerApiError(
+      'Could not reach the compiler backend. Start it with "npm run server:dev".',
+      0,
+      'NETWORK_ERROR',
+    );
+  }
+  if (!response.ok) {
+    throw new CompilerApiError(
+      `The compiler backend health check failed (${response.status}).`,
+      response.status,
+      'HEALTH_FAILED',
+    );
+  }
+  let data: unknown;
+  try {
+    data = await response.json();
+  } catch {
+    throw new CompilerApiError('The compiler backend returned invalid JSON.', 502, 'BAD_RESPONSE');
+  }
+  if (!data || typeof data !== 'object' || Array.isArray(data)) {
+    throw new CompilerApiError('The compiler backend returned an unexpected response.', 502, 'BAD_RESPONSE');
+  }
+  const value = data as Record<string, unknown>;
+  return {
+    aiConfigured: Boolean(value.aiConfigured),
+    executionProvider:
+      typeof value.executionProvider === 'string' ? value.executionProvider : 'unknown',
+  };
+}
+
+export async function runCode(
+  payload: { language: string; source: string; stdin: string },
+  signal?: AbortSignal,
+): Promise<RunResult> {
+  const response = await postJson('/api/run', payload, signal);
+  let data: unknown;
+  try {
+    data = await response.json();
+  } catch {
+    throw new CompilerApiError('The compiler returned invalid JSON.', 502, 'BAD_RESPONSE');
+  }
+  return parseRunResult(data);
+}
+
+export async function requestAiReview(
+  payload: AiDebugRequest,
+  signal?: AbortSignal,
+): Promise<AiReview> {
+  const response = await postJson('/api/ai-debug', payload, signal);
+  let data: unknown;
+  try {
+    data = await response.json();
+  } catch {
+    throw new CompilerApiError('The AI reviewer returned invalid JSON.', 502, 'BAD_RESPONSE');
+  }
+  const reviewValue =
+    data && typeof data === 'object' ? (data as { review?: unknown }).review : undefined;
+  const review = parseAiReview(reviewValue);
+  if (!review) {
+    throw new CompilerApiError(
+      'The AI reviewer returned an unexpected response. Please try again.',
+      502,
+      'BAD_AI_RESPONSE',
+    );
+  }
+  return review;
+}

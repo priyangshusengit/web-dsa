@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Baseline — Tennis Club &amp; Academy</title>
+  <meta name="description" content="Baseline Tennis Club & Academy — members' tennis club and academy where focused coaching meets championship courts." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500&display=swap" rel="stylesheet">
+  <script type="importmap">
+  { "imports": { "lenis": "https://cdn.jsdelivr.net/npm/lenis@1.1.18/+esm" } }
+  </script>
+  <style>
+    :root{
+      --background:#ffffff; --foreground:#0a0a0a;
+      --brand:#2563c9; --brand-deep:#0f2f63; --brand-light:#5790e6;
+      --accent-teal:#0b6e97; --surface:#f4f4f4; --surface-card:#ffffff;
+      --ink:#0a0a0a; --ink-soft:#717784; --ghost:#d7dae1; --hairline:#e6e8ec; --on-brand:#ffffff;
+      --radius-card:1.5rem; --radius-card-lg:2rem; --radius-pill:62.5rem;
+    }
+    *,*::before,*::after{box-sizing:border-box}
+    *{margin:0}
+    img{display:block;max-width:100%}
+    button{cursor:pointer;font:inherit;color:inherit;background:none;border:none;padding:0}
+    a{color:inherit;text-decoration:none}
+    ul{list-style:none;padding:0}
+    body{min-height:100vh;background:var(--background);color:var(--foreground);font-family:"Onest",system-ui,sans-serif;overflow-x:hidden}
+    :focus-visible{outline:2px solid var(--brand-light);outline-offset:2px}
+    html{font-size:16px}
+    @media (max-width:1920px){html{font-size:0.833333vw}}
+    @media (max-width:1440px){html{font-size:1.111111vw}}
+    @media (max-width:1024px){html{font-size:1.5625vw}}
+    @media (max-width:640px){html{font-size:4.444444vw}}
+    main{width:100%;overflow-x:clip;padding:.5rem}
+    @media(min-width:640px){main{padding:.75rem}}
+    /* loader */
+    #loader{position:fixed;inset:0;z-index:200;background:var(--brand-deep);color:#fff;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:2rem;transform:translateY(0);transition:transform 850ms cubic-bezier(0.65,0,0.35,1)}
+    #loader.exit{transform:translateY(-105%)}
+    .wordmark{display:flex;align-items:center;gap:.5rem;font-size:1.5rem;font-weight:500;text-transform:uppercase;letter-spacing:.2em}
+    .mark{width:1.75rem;height:1.75rem;flex-shrink:0}
+    .progress-track{width:10rem;height:1px;border-radius:62.5rem;background:rgba(255,255,255,.2);overflow:hidden}
+    .progress-fill{width:100%;height:100%;background:#fff;transform-origin:left;transform:scaleX(0);transition:transform 1280ms cubic-bezier(0.65,0,0.35,1) 120ms}
+    #loader.go .progress-fill{transform:scaleX(1)}
+    /* shared */
+    .eyebrow{display:inline-flex;align-items:center;gap:.5rem;font-size:.75rem;font-weight:500;text-transform:uppercase;letter-spacing:.22em}
+    .eyebrow .dot{width:.375rem;height:.375rem;border-radius:62.5rem}
+    .eyebrow.dark{color:var(--ink-soft)} .eyebrow.dark .dot{background:var(--brand)}
+    .eyebrow.light{color:rgba(255,255,255,.7)} .eyebrow.light .dot{background:var(--brand-light)}
+    .pill{display:inline-flex;align-items:center;gap:.5rem;border-radius:var(--radius-pill);padding:.875rem 1.75rem;font-size:.875rem;font-weight:500;text-transform:uppercase;letter-spacing:.04em;transition:background-color .25s,color .25s,border-color .25s,transform .25s}
+    .pill .arr{width:1rem;height:1rem;transition:transform .35s cubic-bezier(0.22,1,0.36,1)}
+    .pill:hover .arr{transform:translateX(5px)}
+    .pill.light{background:#fff;color:var(--brand-deep)} .pill.light:hover{background:var(--brand-light);color:#fff}
+    .pill.solid{background:var(--ink);color:#fff} .pill.solid:hover{background:var(--brand-deep)}
+    .pill.outline{border:1px solid currentColor;color:var(--ink)} .pill.outline:hover{background:var(--ink);color:#fff}
+    .arrow-btn{width:3rem;height:3rem;display:grid;place-items:center;border-radius:62.5rem;border:1px solid var(--hairline);background:transparent;color:var(--ink);transition:all .25s}
+    @media(min-width:640px){.arrow-btn{width:3.5rem;height:3.5rem}}
+    .arrow-btn.solid{background:var(--ink);border-color:var(--ink);color:#fff}
+    .arrow-btn.solid:hover{background:var(--brand-deep);border-color:var(--brand-deep)}
+    .arrow-btn.outline:hover{border-color:var(--ink)}
+    .arrow-btn svg{width:1.25rem;height:1.25rem;transition:transform .35s cubic-bezier(0.22,1,0.36,1)}
+    .arrow-btn:hover svg{transform:scale(1.15)}
+    .arrow-btn.prev svg{transform:scaleX(-1)} .arrow-btn.prev:hover svg{transform:scaleX(-1) scale(1.15)}
+    .dots{display:flex;align-items:center;gap:.5rem}
+    .dots button{padding:.375rem}
+    .dots span{display:block;height:.375rem;border-radius:62.5rem;transition:all .3s}
+    .dots.dark span{width:.375rem;background:var(--ghost)} .dots.dark button[aria-current="true"] span{width:1.25rem;background:var(--ink)}
+    .dots.light span{width:.375rem;background:rgba(255,255,255,.4)} .dots.light button[aria-current="true"] span{width:1.25rem;background:#fff}
+    /* reveal */
+    .reveal{opacity:0;transform:translateY(28px);transition:opacity .8s cubic-bezier(0.22,1,0.36,1),transform .8s cubic-bezier(0.22,1,0.36,1)}
+    .reveal.in{opacity:1;transform:translateY(0)}
+    .clip{overflow:hidden;display:inline-block;vertical-align:top;padding-bottom:.14em}
+    .clip .word,.clip .line{display:inline-block;transform:translateY(115%);opacity:0;transition:transform 1.1s cubic-bezier(0.16,1,0.3,1),opacity .8s ease}
+    .clip .line{display:block}
+    .revealed .clip .word,.revealed .clip .line,.clip.revealed .word,.clip.revealed .line{transform:translateY(0);opacity:1}
+    /* hero */
+    .hero{position:relative;isolation:isolate;overflow:hidden;background:var(--brand-deep);color:#fff;border-radius:var(--radius-card-lg);height:calc(100svh - 1rem);min-height:36rem;display:flex;flex-direction:column}
+    @media(min-width:640px){.hero{height:calc(100svh - 1.5rem)}}
+    .hero-bg{position:absolute;inset:0;z-index:-10;overflow:hidden}
+    .hero-bg .plate{position:absolute;left:0;right:0;top:-16%;height:132%;width:100%;will-change:transform}
+    .hero-bg img{width:100%;height:100%;object-fit:cover}
+    .hero-bg .overlay{position:absolute;inset:0;background:linear-gradient(to bottom,rgba(15,47,99,.65),rgba(15,47,99,.35),rgba(15,47,99,.75))}
+    .site-header{display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;padding:1.5rem 1.5rem 0;font-size:.75rem;color:#fff}
+    @media(min-width:640px){.site-header{padding:2rem 2.5rem 0}}
+    .nav-left{display:none;flex:1;gap:2rem}
+    @media(min-width:1024px){.nav-left{display:flex}}
+    .nav-left a{color:rgba(255,255,255,.9);transition:color .2s} .nav-left a:hover{color:#fff}
+    .brand{flex:1;display:flex;align-items:center;justify-content:center;gap:.5rem;font-size:1rem;font-weight:500;text-transform:uppercase;letter-spacing:.2em}
+    .brand .mark{width:1.25rem;height:1.25rem}
+    .nav-right{flex:1;display:flex;justify-content:flex-end;align-items:center;gap:1rem}
+    .book-link{display:none;text-transform:uppercase;letter-spacing:.04em;text-decoration:underline;text-underline-offset:3px}
+    @media(min-width:640px){.book-link{display:inline-flex}}
+    .burger{width:2.5rem;height:2.5rem;display:grid;place-items:center;border-radius:62.5rem;background:rgba(255,255,255,.15);backdrop-filter:blur(8px);transition:background .2s}
+    .burger:hover{background:rgba(255,255,255,.25)}
+    .burger span{display:block;width:1rem;height:1px;background:#fff;margin:2.5px 0}
+    .hero-title-wrap{padding:1rem 1.5rem 0}
+    @media(min-width:640px){.hero-title-wrap{padding-left:2.5rem;padding-right:2.5rem}}
+    .hero h1{font-size:12.5vw;font-weight:500;text-transform:uppercase;line-height:.85;letter-spacing:-.02em;white-space:nowrap}
+    .hero-bottom{margin-top:auto;padding:0 1.5rem 2rem;display:flex;flex-direction:column;gap:1.5rem}
+    @media(min-width:640px){.hero-bottom{padding:0 2.5rem 2.5rem;flex-direction:row;justify-content:space-between;align-items:flex-end}}
+    .tagline{font-size:2.4rem;font-weight:500;text-transform:uppercase;line-height:.95;letter-spacing:-.02em;color:rgba(255,255,255,.85)}
+    .hero-right{display:flex;align-items:flex-end;gap:1rem}
+    .collection{display:none;width:16rem;flex-direction:column;gap:.75rem}
+    @media(min-width:768px){.collection{display:flex}}
+    .collection-card{display:flex;gap:.75rem;border-radius:1.5rem;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.1);padding:.75rem;box-shadow:0 20px 40px rgba(15,47,99,.2);backdrop-filter:blur(10px);min-height:5.2rem;transition:opacity .5s,transform .5s}
+    .collection-card.swap{opacity:0;transform:translateY(16px) scale(.96)}
+    .collection-card .thumb{width:3.5rem;height:3.5rem;border-radius:.75rem;object-fit:cover;flex-shrink:0}
+    .collection-card .brand{font-size:.7rem;font-weight:500;text-transform:uppercase;letter-spacing:.04em;justify-content:flex-start;flex:0}
+    .collection-card .title{font-size:.7rem;text-transform:uppercase;opacity:.8;margin-top:.15rem}
+    .collection-card .cta{font-size:.65rem;text-decoration:underline;text-underline-offset:3px;margin-top:.35rem;display:inline-block}
+    .membership{width:100%;max-width:20rem;display:flex;gap:.75rem;align-items:stretch;border-radius:1.5rem;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.1);padding:.75rem;box-shadow:0 20px 40px rgba(15,47,99,.2);backdrop-filter:blur(10px)}
+    @media(min-width:640px){.membership{max-width:15rem}}
+    .membership .left{display:flex;flex-direction:column;justify-content:space-between;flex:1}
+    .membership .big{font-size:1.875rem;font-weight:500;line-height:1}
+    .avatars{display:flex;margin-top:.5rem}
+    .avatars span{width:1.25rem;height:1.25rem;border-radius:62.5rem;border:1px solid rgba(15,47,99,.4);margin-left:-.5rem}
+    .avatars span:first-child{margin-left:0}
+    .membership .cap{font-size:.65rem;opacity:.8;margin-top:.4rem}
+    .membership .photo{width:4rem;aspect-ratio:3/4;border-radius:.75rem;object-fit:cover}
+    /* trust */
+    .trust{position:relative;isolation:isolate;overflow:hidden;background:#fff;padding:4rem 1.5rem}
+    @media(min-width:640px){.trust{padding:5rem 2.5rem}}
+    .trust-top{position:relative;z-index:20;display:flex;flex-direction:column;gap:1.5rem}
+    @media(min-width:640px){.trust-top{flex-direction:row;justify-content:space-between;align-items:flex-start}}
+    .percent{width:7rem;height:7rem;border-radius:62.5rem;background:var(--surface);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+    @media(min-width:640px){.percent{width:8rem;height:8rem}}
+    .percent strong{font-size:1.5rem;font-weight:500;color:var(--ink)}
+    .percent span{font-size:.6rem;color:var(--ink-soft);max-width:7em;line-height:1.35;margin-top:.2rem}
+    .badge-card{max-width:28rem;display:flex;gap:1rem;border-radius:var(--radius-card);background:var(--surface);padding:1.25rem}
+    @media(min-width:640px){.badge-card{padding:1.5rem;gap:1.25rem}}
+    .badge-card .idx{border-radius:.75rem;background:var(--background);padding:.5rem 1rem;font-size:1.25rem;font-weight:500;align-self:flex-start}
+    .badge-card h3{font-size:1.125rem;font-weight:500;color:var(--ink)}
+    .badge-card p{font-size:.75rem;color:var(--ink-soft);line-height:1.7;margin-top:.35rem}
+    .ghost-wrap{position:relative;z-index:0;user-select:none;max-width:88rem;margin:3rem auto 0;text-align:center;pointer-events:none}
+    .ghost-row{display:flex;justify-content:space-between;font-size:8.2vw;font-weight:500;text-transform:uppercase;line-height:1.02;letter-spacing:-.02em}
+    .ghost{color:var(--ghost)} .ghost.ink{color:var(--ink)}
+    .coach-card{position:relative;z-index:10;width:13rem;margin:2rem auto 0;transform:rotate(6deg)}
+    @media(min-width:640px){.coach-card{position:absolute;left:50%;top:54%;width:16rem;margin:0;transform:translate(-50%,-50%) rotate(6deg)}}
+    .coach-fig{aspect-ratio:3/4;border-radius:var(--radius-card);overflow:hidden;background:var(--brand);position:relative;box-shadow:0 30px 70px rgba(15,47,99,.2)}
+    .coach-fig img{width:100%;height:100%;object-fit:cover;transition:opacity .45s ease}
+    .coach-cap{position:absolute;left:.75rem;right:.75rem;bottom:.75rem;border-radius:.75rem;background:rgba(15,47,99,.4);color:#fff;backdrop-filter:blur(8px);padding:.5rem .75rem}
+    .coach-cap strong{display:block;font-size:.875rem;font-weight:500}
+    .coach-cap span{font-size:.65rem;opacity:.8}
+    .trust-controls{position:relative;z-index:20;margin-top:3rem;display:flex;align-items:center;justify-content:space-between;gap:1rem}
+    @media(min-width:640px){.trust-controls{margin-top:6rem}}
+    /* programs */
+    .programs{background:var(--surface);padding:6rem 1.5rem}
+    @media(min-width:640px){.programs{padding-left:2.5rem;padding-right:2.5rem}}
+    .section-title{font-size:3rem;font-weight:500;line-height:.95;letter-spacing:-.02em;margin-top:1rem;color:var(--ink)}
+    .program-list{margin-top:3.5rem}
+    .program-row{display:flex;align-items:center;gap:1.5rem;padding:1.75rem 0;border-top:1px solid var(--hairline);transition:background .2s}
+    .program-row:last-child{border-bottom:1px solid var(--hairline)}
+    .program-row:hover{background:rgba(255,255,255,.55)}
+    .program-row .num{width:2.5rem;font-size:.875rem;font-weight:500;color:var(--ink-soft);flex-shrink:0}
+    .program-row .name{font-size:1.5rem;font-weight:500;letter-spacing:-.02em;color:var(--ink)}
+    @media(min-width:640px){.program-row .name{font-size:1.875rem}}
+    .program-row .desc{font-size:.875rem;color:var(--ink-soft);margin-top:.35rem;line-height:1.6}
+    .program-row .grow{flex:1}
+    .row-arrow{width:2.75rem;height:2.75rem;border-radius:62.5rem;border:1px solid var(--hairline);display:grid;place-items:center;color:var(--ink);transition:transform .35s cubic-bezier(0.22,1,0.36,1),opacity .35s;opacity:.55;flex-shrink:0}
+    .program-row:hover .row-arrow{transform:translateX(8px);opacity:1}
+    .row-arrow svg{width:1.1rem;height:1.1rem}
+    /* facilities */
+    .facilities{background:var(--background);border-radius:var(--radius-card-lg);margin-top:-2.5rem;padding:4rem 1.5rem 5rem}
+    @media(min-width:640px){.facilities{padding-left:2.5rem;padding-right:2.5rem}}
+    .fac-grid{display:grid;gap:2.5rem;align-items:end}
+    @media(min-width:768px){.fac-grid{grid-template-columns:minmax(0,24rem) 1fr}}
+    .fac-intro .icon{width:4rem;height:4rem;border-radius:1.5rem;object-fit:cover}
+    .fac-intro p{font-size:.875rem;color:var(--ink-soft);max-width:20rem;margin-top:1.5rem;line-height:1.8}
+    .court-cards{display:flex;gap:1.25rem;align-items:flex-end}
+    .court-card{flex:1}
+    .court-card:nth-child(2){margin-bottom:2rem}
+    .court-media{aspect-ratio:3/4;border-radius:var(--radius-card);overflow:hidden;background:var(--surface);position:relative}
+    .court-media img{width:100%;height:100%;object-fit:cover;transition:transform .7s cubic-bezier(0.22,1,0.36,1)}
+    .court-card:hover .court-media img{transform:scale(1.03)}
+    .court-cap{position:absolute;left:.75rem;right:.75rem;bottom:.75rem;border-radius:.75rem;color:#fff;backdrop-filter:blur(8px);padding:.75rem 1rem}
+    .court-cap.blue{background:rgba(11,110,151,.55)} .court-cap.clay{background:rgba(15,47,99,.4)}
+    .court-cap strong{display:block;font-size:.875rem;font-weight:500}
+    .court-cap span{font-size:.65rem;opacity:.85;display:block;margin-top:.2rem;line-height:1.5}
+    /* stats */
+    .stats{background:var(--brand-deep);color:#fff;border-radius:var(--radius-card-lg);margin-top:.75rem;padding:5rem 1.5rem}
+    @media(min-width:640px){.stats{padding-left:2.5rem;padding-right:2.5rem}}
+    .stats-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:3rem 2rem;margin-top:4rem}
+    @media(min-width:1024px){.stats-grid{grid-template-columns:repeat(4,1fr)}}
+    .stat{border-top:1px solid rgba(255,255,255,.2);padding-top:1.25rem}
+    .stat .val{font-size:3.75rem;font-weight:500;letter-spacing:-.02em;line-height:1}
+    @media(min-width:640px){.stat .val{font-size:4.5rem}}
+    .stat .lab{font-size:.875rem;color:rgba(255,255,255,.65);margin-top:.75rem}
+    /* testimonials */
+    .testimonials{background:var(--background);padding:5rem 1.5rem}
+    @media(min-width:640px){.testimonials{padding:6rem 2.5rem}}
+    .test-grid{display:grid;gap:1.25rem;margin-top:3.5rem}
+    @media(min-width:768px){.test-grid{grid-template-columns:repeat(3,1fr)}}
+    .tcard{display:flex;flex-direction:column;justify-content:space-between;height:100%;border-radius:var(--radius-card);background:var(--surface);padding:1.75rem;transition:transform .45s cubic-bezier(0.22,1,0.36,1),box-shadow .45s}
+    .tcard:hover{transform:translateY(-8px);box-shadow:0 20px 50px rgba(15,47,99,.08)}
+    .tcard .quote{font-size:2.25rem;color:var(--brand);line-height:1}
+    .tcard blockquote{font-size:1.125rem;line-height:1.75;color:var(--ink);margin-top:1rem}
+    .tcard figcaption{border-top:1px solid var(--hairline);padding-top:1rem;margin-top:1.5rem}
+    .tcard .who{font-weight:500;color:var(--ink)} .tcard .role{font-size:.875rem;color:var(--ink-soft);margin-top:.15rem}
+    /* footer */
+    .footer{background:var(--brand-deep);color:#fff;border-radius:var(--radius-card-lg);margin-top:.75rem;padding:3.5rem 1.5rem}
+    @media(min-width:640px){.footer{padding:4rem 2.5rem}}
+    .footer-cta{display:flex;flex-direction:column;gap:2rem;justify-content:space-between;align-items:flex-start;border-bottom:1px solid rgba(255,255,255,.15);padding-bottom:3.5rem}
+    @media(min-width:640px){.footer-cta{flex-direction:row;align-items:flex-end}}
+    .footer-cta .big{font-size:3.75rem;font-weight:500;line-height:.92;letter-spacing:-.02em;margin-top:1rem}
+    .footer-cols{display:grid;gap:2.5rem;padding:3.5rem 0}
+    @media(min-width:768px){.footer-cols{grid-template-columns:1.4fr 1fr 1fr 1fr}}
+    .footer-brand p{font-size:.875rem;color:rgba(255,255,255,.65);margin-top:1rem;line-height:1.8;max-width:20rem}
+    .footer-brand address{font-style:normal;margin-top:1.5rem;font-size:.875rem;color:rgba(255,255,255,.8);display:flex;flex-direction:column;gap:.5rem}
+    .footer-brand address .muted{color:rgba(255,255,255,.55)}
+    .footer-col h4{font-size:.75rem;font-weight:500;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.5);margin-bottom:1rem}
+    .footer-col ul{display:flex;flex-direction:column;gap:.75rem;font-size:.875rem;color:rgba(255,255,255,.8)}
+    .footer-col a:hover,.footer-bottom a:hover{color:#fff}
+    .footer-bottom{border-top:1px solid rgba(255,255,255,.15);padding-top:2rem;font-size:.875rem;color:rgba(255,255,255,.6);display:flex;flex-direction:column;gap:1rem;align-items:flex-start;justify-content:space-between}
+    @media(min-width:640px){.footer-bottom{flex-direction:row;align-items:center}}
+    .footer-bottom .links{display:flex;gap:1.25rem;flex-wrap:wrap}
+    /* modal/menu */
+    .overlay{position:fixed;inset:0;z-index:90;display:flex;align-items:flex-end;justify-content:center;padding:.75rem;pointer-events:none}
+    @media(min-width:640px){.overlay{align-items:center;padding:1.5rem}}
+    .overlay.open{pointer-events:auto}
+    .backdrop{position:absolute;inset:0;background:rgba(15,47,99,.4);backdrop-filter:blur(6px);opacity:0;transition:opacity .35s ease}
+    .overlay.open .backdrop{opacity:1}
+    .modal{position:relative;width:100%;max-width:32rem;max-height:92svh;overflow-y:auto;border-radius:var(--radius-card-lg);background:var(--surface-card);padding:1.5rem;color:var(--ink);box-shadow:0 30px 100px rgba(15,47,99,.25);opacity:0;transform:translateY(28px) scale(.96);transition:opacity .45s cubic-bezier(0.22,1,0.36,1),transform .45s cubic-bezier(0.22,1,0.36,1)}
+    @media(min-width:640px){.modal{padding:2rem}}
+    .overlay.open .modal{opacity:1;transform:translateY(0) scale(1)}
+    .modal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:1rem}
+    .modal h2{font-size:2.25rem;font-weight:500;line-height:.95;letter-spacing:-.02em;margin-top:.75rem}
+    @media(min-width:640px){.modal h2{font-size:3rem}}
+    .close-btn{width:2.5rem;height:2.5rem;border-radius:62.5rem;background:var(--surface);display:grid;place-items:center;flex-shrink:0;transition:background .2s}
+    .close-btn:hover{background:var(--hairline)}
+    .close-btn svg{width:1.1rem;height:1.1rem;transition:transform .35s cubic-bezier(0.22,1,0.36,1)}
+    .close-btn:hover svg{transform:rotate(90deg)}
+    .form{margin-top:1.75rem;display:flex;flex-direction:column;gap:1rem}
+    .field label{display:block;font-size:.75rem;font-weight:500;text-transform:uppercase;letter-spacing:.18em;color:var(--ink-soft);margin-bottom:.45rem}
+    .field input,.field textarea{width:100%;border-radius:.75rem;border:1px solid var(--hairline);background:var(--background);padding:.75rem 1rem;font:inherit;font-size:.875rem;color:var(--ink);outline:none;transition:border-color .2s,box-shadow .2s}
+    .field input:focus,.field textarea:focus{border-color:var(--brand-light);box-shadow:0 0 0 4px rgba(87,144,230,.12)}
+    .submit{align-self:flex-start;border-radius:62.5rem;background:var(--ink);color:#fff;padding:.875rem 1.75rem;font-size:.875rem;font-weight:500;text-transform:uppercase;letter-spacing:.04em;border:none;transition:background .2s,opacity .2s}
+    .submit:hover{background:var(--brand-deep)} .submit:disabled{opacity:.6}
+    .success{margin-top:2rem;border-radius:var(--radius-card);background:var(--surface);padding:1.5rem;text-align:center}
+    .success .check{width:3rem;height:3rem;border-radius:62.5rem;background:var(--brand);color:#fff;display:grid;place-items:center;margin:0 auto 1rem}
+    .success h3{font-size:1.125rem;font-weight:500} .success p{font-size:.875rem;color:var(--ink-soft);margin-top:.5rem;line-height:1.7}
+    .menu-overlay{position:fixed;inset:0;z-index:70;pointer-events:none}
+    .menu-overlay.open{pointer-events:auto}
+    .menu-bg{position:absolute;inset:0;background:var(--brand-deep);opacity:0;transition:opacity .35s ease}
+    .menu-overlay.open .menu-bg{opacity:1}
+    .menu-panel{position:relative;height:100%;padding:1.5rem;display:flex;flex-direction:column;color:#fff;opacity:0;transform:translateY(-24px);transition:opacity .45s cubic-bezier(0.22,1,0.36,1),transform .45s cubic-bezier(0.22,1,0.36,1)}
+    @media(min-width:640px){.menu-panel{padding:2.5rem}}
+    .menu-overlay.open .menu-panel{opacity:1;transform:translateY(0)}
+    .menu-top{display:flex;align-items:center;justify-content:space-between}
+    .menu-nav{flex:1;display:flex;flex-direction:column;justify-content:center;gap:.5rem;padding:2rem 0}
+    .menu-nav a{display:block;font-size:3rem;font-weight:500;line-height:1.05;letter-spacing:-.02em;transition:color .2s,transform .45s cubic-bezier(0.22,1,0.36,1),opacity .45s;opacity:0;transform:translateY(28px)}
+    @media(min-width:640px){.menu-nav a{font-size:4.5rem}}
+    .menu-overlay.open .menu-nav a{opacity:1;transform:translateY(0)}
+    .menu-nav a:hover{color:var(--brand-light)}
+    .menu-bottom{border-top:1px solid rgba(255,255,255,.15);padding-top:2rem;display:flex;flex-direction:column;gap:1.25rem;align-items:flex-start;justify-content:space-between}
+    @media(min-width:640px){.menu-bottom{flex-direction:row;align-items:center}}
+    .socials{display:flex;gap:1.25rem;font-size:.875rem;color:rgba(255,255,255,.7);flex-wrap:wrap}
+    .socials a:hover{color:#fff}
+    @media (max-width:768px){.tcard:hover{transform:none}}
+  </style>
+</head>
+<body>
+  <!-- Loader -->
+  <div id="loader" aria-label="Loading">
+    <div class="wordmark" id="loaderMark">
+      <svg class="mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M4.8 5.6A9 9 0 0 0 4.8 18.4"/><path d="M19.2 5.6a9 9 0 0 1 0 12.8"/></svg>
+      <span>Baseline</span>
+    </div>
+    <div class="progress-track" aria-hidden="true"><div class="progress-fill"></div></div>
+  </div>
+
+  <main id="main">
+    <!-- HERO -->
+    <section class="hero" id="hero">
+      <div class="hero-bg" aria-hidden="true">
+        <div class="plate" id="heroPlate">
+          <img src="https://api.getlayers.ai/storage/v1/object/public/public/assets/baseline-88535e4000/hero/hero-court.webp" alt="Player lunging for a shot on a hard court" fetchpriority="high" decoding="async">
+        </div>
+        <div class="overlay"></div>
+      </div>
+
+      <header class="site-header">
+        <nav class="nav-left" aria-label="Primary">
+          <a href="#programs" data-scroll>Programs &amp; Coaches</a>
+          <a href="#facilities" data-scroll>Club &amp; Events</a>
+        </nav>
+        <div class="brand" aria-label="Baseline home">
+          <svg class="mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M4.8 5.6A9 9 0 0 0 4.8 18.4"/><path d="M19.2 5.6a9 9 0 0 1 0 12.8"/></svg>
+          <span>Baseline</span>
+        </div>
+        <div class="nav-right">
+          <button class="book-link" data-open-contact>Book a Visit</button>
+          <button class="burger" id="openMenu" aria-label="Open menu" aria-expanded="false">
+            <span></span><span></span>
+          </button>
+        </div>
+      </header>
+
+      <div class="hero-title-wrap">
+        <h1 id="heroTitle" aria-label="Own The Court">
+          <span class="clip"><span class="word">Own</span></span>
+          <span class="clip"><span class="word">The</span></span>
+          <span class="clip"><span class="word">Court</span></span>
+        </h1>
+      </div>
+
+      <div class="hero-bottom">
+        <p class="tagline" id="heroTag">
+          <span class="clip"><span class="line">Show Up,</span></span>
+          <span class="clip"><span class="line">Level Up</span></span>
+        </p>
+        <div class="hero-right">
+          <div class="collection reveal" id="collectionWrap">
+            <div class="collection-card" id="collectionCard">
+              <img class="thumb" id="colImg" src="https://api.getlayers.ai/storage/v1/object/public/public/assets/baseline-88535e4000/2.webp" alt="Player driving a backhand on a hard court">
+              <div>
+                <div class="brand" id="colBrand" style="justify-content:flex-start">Baseline Pro</div>
+                <div class="title" id="colTitle">Featured Gear</div>
+                <a class="cta" id="colCta" href="#programs" data-scroll><span id="colCtaText">Shop the kit</span> →</a>
+              </div>
+            </div>
+            <div class="dots light" id="colDots" aria-label="Collection slides">
+              <button aria-current="true" data-slide="0"><span></span></button>
+              <button data-slide="1"><span></span></button>
+              <button data-slide="2"><span></span></button>
+            </div>
+          </div>
+          <article class="membership reveal" id="membershipCard">
+            <div class="left">
+              <div>
+                <div class="big">9K+</div>
+                <div class="avatars" aria-hidden="true">
+                  <span style="background:#5790e6"></span>
+                  <span style="background:#c2e029"></span>
+                  <span style="background:#0b6e97"></span>
+                  <span style="background:#ffffff"></span>
+                </div>
+              </div>
+              <div class="cap">Members on court</div>
+            </div>
+            <img class="photo" src="https://api.getlayers.ai/storage/v1/object/public/public/assets/baseline-88535e4000/1.webp" alt="Player waiting to return on a clay court" loading="lazy">
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- TRUST / COACHES -->
+    <section class="trust" id="trust">
+      <div class="trust-top">
+        <div class="percent reveal">
+          <strong>100%</strong>
+          <span>Coaching built around your game</span>
+        </div>
+        <article class="badge-card reveal">
+          <div class="idx">#01</div>
+          <div>
+            <h3>Trusted by serious players</h3>
+            <p>From first-timers to nationally ranked juniors, players train here because the progress shows up on the scoreboard.</p>
+          </div>
+        </article>
+      </div>
+
+      <div class="ghost-wrap" aria-hidden="true">
+        <div class="ghost-row">
+          <span class="ghost clip" id="g1"><span class="word">Expert</span></span>
+          <span class="ghost clip" id="g2"><span class="word">Result-</span></span>
+        </div>
+        <div class="ghost-row">
+          <span class="ghost ink clip" id="g3"><span class="word">Driven</span></span>
+          <span class="ghost clip" id="g4"><span class="word">Coaching</span></span>
+        </div>
+      </div>
+
+      <div class="coach-card reveal" id="coachCard">
+        <figure class="coach-fig">
+          <img id="coachImg" src="https://api.getlayers.ai/storage/v1/object/public/public/assets/baseline-88535e4000/5.webp" alt="Head coach set in a ready stance on clay" loading="lazy">
+          <figcaption class="coach-cap">
+            <strong id="coachName">Marco Vidal</strong>
+            <span id="coachRole">Head Coach</span>
+          </figcaption>
+        </figure>
+      </div>
+
+      <div class="trust-controls">
+        <button class="arrow-btn outline prev" id="coachPrev" aria-label="Previous coach">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </button>
+        <div class="dots dark" id="coachDots">
+          <button aria-current="true" data-coach="0"><span></span></button>
+          <button data-coach="1"><span></span></button>
+          <button data-coach="2"><span></span></button>
+        </div>
+        <button class="arrow-btn solid" id="coachNext" aria-label="Next coach">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- PROGRAMS -->
+    <section class="programs" id="programs">
+      <span class="eyebrow dark reveal"><span class="dot"></span>Training programs</span>
+      <h2 class="section-title" id="programsTitle">
+        <span class="clip"><span class="line">Built for</span></span><br>
+        <span class="clip"><span class="line">every level</span></span>
+      </h2>
+      <ul class="program-list">
+        <li><a class="program-row reveal" href="#junior"><span class="num">01</span><div class="grow"><div class="name">Junior Development</div><div class="desc">Fundamentals, footwork, and match play for ages 6–14.</div></div><span class="row-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a></li>
+        <li><a class="program-row reveal" href="#performance"><span class="num">02</span><div class="grow"><div class="name">Performance Squad</div><div class="desc">High-volume training for competitive and ranked players.</div></div><span class="row-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a></li>
+        <li><a class="program-row reveal" href="#adult"><span class="num">03</span><div class="grow"><div class="name">Adult Clinics</div><div class="desc">Small-group sessions to sharpen technique and fitness.</div></div><span class="row-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a></li>
+        <li><a class="program-row reveal" href="#private"><span class="num">04</span><div class="grow"><div class="name">Private Coaching</div><div class="desc">One-to-one sessions tailored to your goals and schedule.</div></div><span class="row-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a></li>
+      </ul>
+    </section>
+
+    <!-- FACILITIES -->
+    <section class="facilities" id="facilities">
+      <div class="fac-grid">
+        <div class="fac-intro">
+          <img class="icon reveal" src="https://api.getlayers.ai/storage/v1/object/public/public/assets/baseline-88535e4000/3.webp" alt="Player stretching for a forehand on clay" loading="lazy">
+          <h2 class="section-title" id="facTitle" style="margin-top:1.5rem">
+            <span class="clip"><span class="line">Tour Our</span></span><br>
+            <span class="clip"><span class="line">World-Class</span></span><br>
+            <span class="clip"><span class="line">Courts</span></span>
+          </h2>
+          <p class="reveal">Reserve a court for focused practice, squad drills, or private sessions — and train in the same conditions you'll compete in.</p>
+        </div>
+        <div class="court-cards">
+          <figure class="court-card reveal">
+            <div class="court-media">
+              <img src="https://api.getlayers.ai/storage/v1/object/public/public/assets/baseline-88535e4000/1.webp" alt="Player on the baseline of an outdoor clay court" loading="lazy">
+              <figcaption class="court-cap clay"><strong>Redline Clay</strong><span>A fast outdoor clay court tuned for long, physical rallies.</span></figcaption>
+            </div>
+          </figure>
+          <figure class="court-card reveal">
+            <div class="court-media">
+              <img src="https://api.getlayers.ai/storage/v1/object/public/public/assets/baseline-88535e4000/4.webp" alt="Player following through on a blue hard court" loading="lazy">
+              <figcaption class="court-cap blue"><strong>Harbor Court</strong><span>A sheltered hard court built for precision and night play.</span></figcaption>
+            </div>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- STATS -->
+    <section class="stats" id="stats">
+      <span class="eyebrow light reveal"><span class="dot"></span>By the numbers</span>
+      <h2 class="section-title" style="color:#fff" id="statsTitle">
+        <span class="clip"><span class="line">A club that</span></span><br>
+        <span class="clip"><span class="line">keeps score</span></span>
+      </h2>
+      <dl class="stats-grid">
+        <div class="stat reveal"><dd class="val">24</dd><dd class="lab">Certified coaches</dd></div>
+        <div class="stat reveal"><dd class="val">12</dd><dd class="lab">Championship courts</dd></div>
+        <div class="stat reveal"><dd class="val">9K+</dd><dd class="lab">Members training</dd></div>
+        <div class="stat reveal"><dd class="val">15</dd><dd class="lab">Years on the baseline</dd></div>
+      </dl>
+    </section>
+
+    <!-- TESTIMONIALS -->
+    <section class="testimonials" id="testimonials">
+      <span class="eyebrow dark reveal"><span class="dot"></span>What players say</span>
+      <h2 class="section-title" id="testTitle">
+        <span class="clip"><span class="line">Loved by</span></span><br>
+        <span class="clip"><span class="line">the locker room</span></span>
+      </h2>
+      <ul class="test-grid">
+        <li class="reveal"><figure class="tcard"><div><div class="quote">“</div><blockquote>I added a level to my serve in one season. The coaching is detailed and it actually sticks.</blockquote></div><figcaption><div class="who">Priya Anand</div><div class="role">Performance Squad</div></figcaption></figure></li>
+        <li class="reveal"><figure class="tcard"><div><div class="quote">“</div><blockquote>Best courts in the city and a team that treats every member like a competitor.</blockquote></div><figcaption><div class="who">Lukas Brenner</div><div class="role">Adult Clinics</div></figcaption></figure></li>
+        <li class="reveal"><figure class="tcard"><div><div class="quote">“</div><blockquote>My daughter went from shy beginner to club champion. Worth every minute.</blockquote></div><figcaption><div class="who">Dana Okafor</div><div class="role">Parent, Junior Development</div></figcaption></figure></li>
+      </ul>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="footer" id="contact">
+      <div class="footer-cta">
+        <div>
+          <span class="eyebrow light"><span class="dot"></span>Get started</span>
+          <p class="big"><span class="clip"><span class="line">Ready to</span></span><br><span class="clip"><span class="line">play?</span></span></p>
+        </div>
+        <button class="pill light reveal" data-open-contact>Book a Visit <svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </div>
+      <div class="footer-cols">
+        <div class="footer-brand">
+          <div class="brand" style="justify-content:flex-start;font-size:1.125rem">
+            <svg class="mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M4.8 5.6A9 9 0 0 0 4.8 18.4"/><path d="M19.2 5.6a9 9 0 0 1 0 12.8"/></svg>
+            <span>Baseline</span>
+          </div>
+          <p>A members' tennis club and academy where focused coaching meets championship courts.</p>
+          <address>
+            <a href="mailto:play@baseline.club">play@baseline.club</a>
+            <a href="tel:+12125550148">+1 (212) 555-0148</a>
+            <span class="muted">120 Court Lane, New York</span>
+          </address>
+        </div>
+        <nav class="footer-col" aria-label="Programs"><h4>Programs</h4><ul><li><a href="#junior">Junior Development</a></li><li><a href="#performance">Performance Squad</a></li><li><a href="#adult">Adult Clinics</a></li><li><a href="#private">Private Coaching</a></li></ul></nav>
+        <nav class="footer-col" aria-label="Club"><h4>Club</h4><ul><li><a href="#membership">Membership</a></li><li><a href="#facilities">Facilities</a></li><li><a href="#club">Events</a></li><li><a href="#shop">Pro Shop</a></li></ul></nav>
+        <nav class="footer-col" aria-label="Company"><h4>Company</h4><ul><li><a href="#about">About</a></li><li><a href="#programs">Coaches</a></li><li><a href="#careers">Careers</a></li><li><a href="#contact">Contact</a></li></ul></nav>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 Baseline Tennis Club. All rights reserved.</span>
+        <nav class="links" aria-label="Social"><a href="#instagram">Instagram</a><a href="#x">X</a><a href="#youtube">YouTube</a><a href="#linkedin">LinkedIn</a></nav>
+        <nav class="links" aria-label="Legal"><a href="#privacy">Privacy</a><a href="#terms">Terms</a></nav>
+      </div>
+    </footer>
+  </main>
+
+  <!-- CONTACT MODAL -->
+  <div class="overlay" id="contactModal" aria-hidden="true">
+    <div class="backdrop" id="modalBackdrop"></div>
+    <div class="modal" role="dialog" aria-modal="true" aria-label="Book a visit">
+      <div class="modal-head">
+        <div>
+          <span class="eyebrow dark"><span class="dot"></span>Book a visit</span>
+          <h2><span class="clip"><span class="line">Come see</span></span><br><span class="clip"><span class="line">the courts</span></span></h2>
+        </div>
+        <button class="close-btn" id="closeModal" aria-label="Close dialog">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </button>
+      </div>
+      <form class="form" id="visitForm" novalidate>
+        <div class="field"><label for="name">Full name</label><input id="name" name="name" type="text" placeholder="Alex Rivera" required></div>
+        <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" placeholder="you@email.com" required></div>
+        <div class="field"><label for="msg">What would you like to play?</label><textarea id="msg" name="msg" rows="3" placeholder="I'd love to try a private lesson on the clay courts…"></textarea></div>
+        <button class="submit" type="submit" id="submitBtn">Request a visit</button>
+      </form>
+      <div class="success" id="successPanel" hidden>
+        <div class="check"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 13l4 4L19 7"/></svg></div>
+        <h3>Request received</h3>
+        <p id="successText">Thanks — our team will be in touch to lock in your visit.</p>
+        <button class="pill solid" id="doneBtn" style="margin-top:1rem">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MENU OVERLAY -->
+  <div class="menu-overlay" id="menuOverlay" aria-hidden="true">
+    <div class="menu-bg" id="menuBg"></div>
+    <div class="menu-panel">
+      <div class="menu-top">
+        <div class="brand" style="justify-content:flex-start">
+          <svg class="mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M4.8 5.6A9 9 0 0 0 4.8 18.4"/><path d="M19.2 5.6a9 9 0 0 1 0 12.8"/></svg>
+          <span>Baseline</span>
+        </div>
+        <button class="close-btn" id="closeMenu" aria-label="Close menu" style="background:rgba(255,255,255,.15);color:#fff">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </button>
+      </div>
+      <nav class="menu-nav" aria-label="Mobile">
+        <a href="#programs" data-menu-link style="transition-delay:120ms">Programs</a>
+        <a href="#facilities" data-menu-link style="transition-delay:190ms">Facilities</a>
+        <a href="#testimonials" data-menu-link style="transition-delay:260ms">Reviews</a>
+        <a href="#contact" data-menu-link style="transition-delay:330ms">Contact</a>
+      </nav>
+      <div class="menu-bottom">
+        <button class="pill light" id="menuBook">Book a Visit <svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+        <nav class="socials" aria-label="Social"><a href="#instagram">Instagram</a><a href="#x">X</a><a href="#youtube">YouTube</a><a href="#linkedin">LinkedIn</a></nav>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import Lenis from 'lenis';
+
+    // Adaptive rem scale-up above 1920
+    const FONT_BASE = 16, BASE_W = 1920, COEF = 0.6666;
+    function applyScale() {
+      const reduction = ((BASE_W - window.innerWidth) / BASE_W) * 100 * COEF;
+      const size = FONT_BASE - (FONT_BASE * reduction) / 100;
+      if (size > FONT_BASE) document.documentElement.style.fontSize = size + 'px';
+      else document.documentElement.style.removeProperty('font-size');
+    }
+    applyScale(); window.addEventListener('resize', applyScale);
+
+    // Lenis
+    const lenis = new Lenis({ smoothWheel: true });
+    function raf(t){ lenis.raf(t); requestAnimationFrame(raf); }
+    requestAnimationFrame(raf);
+    window.scrollTo(0,0);
+
+    function lockScroll(lock){
+      document.documentElement.style.overflow = lock ? 'hidden' : '';
+      document.documentElement.style.height = lock ? '100%' : '';
+      if (lock) lenis.stop(); else lenis.start();
+    }
+
+    // Loader
+    const loader = document.getElementById('loader');
+    const MIN_VISIBLE = 1400, MAX_VISIBLE = 2600, EXIT_MS = 850;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let ready = false;
+    lockScroll(true);
+    loader.classList.add('go');
+    function revealSite(){
+      if (ready) return; ready = true;
+      loader.classList.toggle('exit', !reduce);
+      lockScroll(false);
+      // hero reveals
+      setTimeout(() => playHero(), 80);
+      setTimeout(() => { loader.style.display = 'none'; }, reduce ? 0 : EXIT_MS);
+    }
+    let loaded = document.readyState === 'complete';
+    const minTimer = setTimeout(() => { if (loaded) revealSite(); else window.addEventListener('load', revealSite, {once:true}); }, reduce ? 200 : MIN_VISIBLE);
+    window.addEventListener('load', () => { loaded = true; }, {once:true});
+    setTimeout(revealSite, MAX_VISIBLE);
+
+    // Hero text reveal
+    function playHero(){
+      const words = document.querySelectorAll('#heroTitle .word');
+      words.forEach((w,i)=>{ w.style.transitionDelay = (i*140)+'ms'; w.parentElement.classList.add('revealed'); });
+      const lines = document.querySelectorAll('#heroTag .line');
+      lines.forEach((l,i)=>{ l.style.transitionDelay = (350 + i*110)+'ms'; l.parentElement.classList.add('revealed'); });
+      document.getElementById('collectionWrap').classList.add('in');
+      document.getElementById('membershipCard').classList.add('in');
+      startCollectionAutoplay();
+    }
+
+    // Generic in-view reveals
+    const io = new IntersectionObserver((entries)=>{
+      entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
+    }, {threshold:0.15});
+    document.querySelectorAll('.reveal').forEach((el,i)=>{
+      // stagger program/testimonial/stat rows by DOM order within parent
+      io.observe(el);
+    });
+    // reveal section title clip lines when in view
+    const lineIO = new IntersectionObserver((entries)=>{
+      entries.forEach(e=>{
+        if(!e.isIntersecting) return;
+        const clips = e.target.querySelectorAll('.clip');
+        clips.forEach((c,i)=>{ const inner=c.querySelector('.word,.line'); if(inner){ inner.style.transitionDelay = (i*120)+'ms'; } c.classList.add('revealed'); });
+        lineIO.unobserve(e.target);
+      });
+    }, {threshold:0.2});
+    ['programsTitle','facTitle','statsTitle','testTitle'].forEach(id=>{ const el=document.getElementById(id); if(el) lineIO.observe(el); });
+    // footer big lines
+    lineIO.observe(document.querySelector('.footer-cta .big'));
+
+    // Hero parallax
+    const plate = document.getElementById('heroPlate');
+    const hero = document.getElementById('hero');
+    function onScroll(){
+      const r = hero.getBoundingClientRect();
+      const vh = window.innerHeight || 1;
+      const progress = Math.min(1, Math.max(0, (vh - r.top) / (vh + r.height)));
+      plate.style.transform = `translateY(${progress * 12}%)`;
+    }
+    window.addEventListener('scroll', onScroll, {passive:true}); onScroll();
+
+    // Smooth anchor scroll
+    document.addEventListener('click', (e)=>{
+      const a = e.target.closest('[data-scroll]');
+      if(!a) return;
+      const href = a.getAttribute('href');
+      if(!href || !href.startsWith('#')) return;
+      const target = document.querySelector(href);
+      if(target){ e.preventDefault(); lenis.scrollTo(target, {offset: -20}); }
+    });
+
+    // Collection slider
+    const slides = [
+      {img:'https://api.getlayers.ai/storage/v1/object/public/public/assets/baseline-88535e4000/2.webp', brand:'Baseline Pro', title:'Featured Gear', cta:'Shop the kit', alt:'Player driving a backhand on a hard court'},
+      {img:'https://api.getlayers.ai/storage/v1/object/public/public/assets/baseline-88535e4000/3.webp', brand:'Court Series', title:'Summer Drop', cta:'View the line', alt:'Player stretching for a forehand on clay'},
+      {img:'https://api.getlayers.ai/storage/v1/object/public/public/assets/baseline-88535e4000/5.webp', brand:'Academy Kit', title:'Junior Range', cta:'Browse juniors', alt:'Player set in a ready stance on clay'}
+    ];
+    let colIndex = 0, colTimer = null;
+    const colCard = document.getElementById('collectionCard');
+    const colImg = document.getElementById('colImg');
+    const colBrand = document.getElementById('colBrand');
+    const colTitle = document.getElementById('colTitle');
+    const colCtaText = document.getElementById('colCtaText');
+    const colDots = Array.from(document.querySelectorAll('#colDots button'));
+    function renderCollection(i, animate=true){
+      colIndex = (i + slides.length) % slides.length;
+      const s = slides[colIndex];
+      const update = () => { colImg.src=s.img; colImg.alt=s.alt; colBrand.textContent=s.brand; colTitle.textContent=s.title; colCtaText.textContent=s.cta; colDots.forEach((d,idx)=>d.setAttribute('aria-current', idx===colIndex?'true':'false')); };
+      if(!animate || reduce){ update(); return; }
+      colCard.classList.add('swap');
+      setTimeout(()=>{ update(); colCard.classList.remove('swap'); }, 220);
+    }
+    colDots.forEach(btn=>btn.addEventListener('click', ()=>{ renderCollection(+btn.dataset.slide); restartCollection(); }));
+    function startCollectionAutoplay(){ if(colTimer) return; colTimer = setInterval(()=>renderCollection(colIndex+1), 3800); }
+    function restartCollection(){ clearInterval(colTimer); colTimer=null; startCollectionAutoplay(); }
+
+    // Coach carousel + ghost words
+    const coaches = [
+      {img:'https://api.getlayers.ai/storage/v1/object/public/public/assets/baseline-88535e4000/5.webp', name:'Marco Vidal', role:'Head Coach', alt:'Head coach set in a ready stance on clay', headline:['Expert','Result-','Driven','Coaching']},
+      {img:'https://api.getlayers.ai/storage/v1/object/public/public/assets/baseline-88535e4000/4.webp', name:'Elena Sokolova', role:'Performance Coach', alt:'Performance coach following through on a serve', headline:['Sharper','Faster','Stronger','Player']},
+      {img:'https://api.getlayers.ai/storage/v1/object/public/public/assets/baseline-88535e4000/1.webp', name:'James Okoro', role:'Juniors Lead', alt:'Juniors lead waiting to return on clay', headline:['Future','Champions','Start','Here']}
+    ];
+    let coachIndex = 0;
+    const coachImg = document.getElementById('coachImg');
+    const coachName = document.getElementById('coachName');
+    const coachRole = document.getElementById('coachRole');
+    const coachDots = Array.from(document.querySelectorAll('#coachDots button'));
+    const ghostIds = ['g1','g2','g3','g4'];
+    function setGhost(words){
+      ghostIds.forEach((id, i)=>{
+        const el = document.getElementById(id);
+        const span = el.querySelector('.word');
+        span.style.transition='none'; span.style.transform='translateY(115%)'; span.style.opacity='0'; span.textContent = words[i];
+        // force reflow then animate
+        void span.offsetHeight;
+        span.style.transition='transform 700ms cubic-bezier(0.16,1,0.3,1), opacity 500ms ease';
+        requestAnimationFrame(()=>{ span.style.transform='translateY(0)'; span.style.opacity='1'; });
+      });
+    }
+    function renderCoach(i){
+      coachIndex = (i + coaches.length) % coaches.length;
+      const c = coaches[coachIndex];
+      coachImg.style.opacity='0';
+      setTimeout(()=>{ coachImg.src=c.img; coachImg.alt=c.alt; coachName.textContent=c.name; coachRole.textContent=c.role; coachImg.style.opacity='1'; }, 180);
+      coachDots.forEach((d,idx)=>d.setAttribute('aria-current', idx===coachIndex?'true':'false'));
+      setGhost(c.headline);
+    }
+    document.getElementById('coachPrev').addEventListener('click', ()=>renderCoach(coachIndex-1));
+    document.getElementById('coachNext').addEventListener('click', ()=>renderCoach(coachIndex+1));
+    coachDots.forEach(btn=>btn.addEventListener('click', ()=>renderCoach(+btn.dataset.coach)));
+    // initial ghost reveal when trust enters view
+    const trustIO = new IntersectionObserver((entries)=>{
+      entries.forEach(e=>{ if(e.isIntersecting){ setGhost(coaches[0].headline); trustIO.unobserve(e.target); } });
+    }, {threshold:0.2});
+    trustIO.observe(document.getElementById('trust'));
+
+    // Ghost parallax on scroll
+    const trust = document.getElementById('trust');
+    function ghostParallax(){
+      const r = trust.getBoundingClientRect();
+      const vh = window.innerHeight||1;
+      const p = Math.min(1, Math.max(0, (vh - r.top)/(vh + r.height)));
+      const map = (a,b)=> a + (b-a)*p;
+      document.getElementById('g1').style.transform = `translateX(${map(-3,3)}%)`;
+      document.getElementById('g2').style.transform = `translateX(${map(3,-3)}%)`;
+      document.getElementById('g3').style.transform = `translateX(${map(-2,4)}%)`;
+      document.getElementById('g4').style.transform = `translateX(${map(4,-3)}%)`;
+    }
+    window.addEventListener('scroll', ghostParallax, {passive:true});
+
+    // Contact modal
+    const modal = document.getElementById('contactModal');
+    const form = document.getElementById('visitForm');
+    const success = document.getElementById('successPanel');
+    const submitBtn = document.getElementById('submitBtn');
+    function openModal(){
+      modal.classList.add('open'); modal.setAttribute('aria-hidden','false'); lockScroll(true);
+      success.hidden = true; form.style.display='flex'; form.reset(); submitBtn.disabled=false; submitBtn.textContent='Request a visit';
+      setTimeout(()=>document.getElementById('name').focus(), 120);
+    }
+    function closeModal(){
+      modal.classList.remove('open'); modal.setAttribute('aria-hidden','true');
+      if(!menuOverlay.classList.contains('open')) lockScroll(false);
+      setTimeout(()=>{ form.reset(); success.hidden=true; form.style.display='flex'; submitBtn.disabled=false; submitBtn.textContent='Request a visit'; }, 350);
+    }
+    document.querySelectorAll('[data-open-contact]').forEach(b=>b.addEventListener('click', openModal));
+    document.getElementById('closeModal').addEventListener('click', closeModal);
+    document.getElementById('modalBackdrop').addEventListener('click', closeModal);
+    document.getElementById('doneBtn').addEventListener('click', closeModal);
+    form.addEventListener('submit', (e)=>{
+      e.preventDefault();
+      const name = document.getElementById('name').value.trim();
+      const email = document.getElementById('email').value.trim();
+      if(!name || !email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
+        if(!name) document.getElementById('name').focus(); else document.getElementById('email').focus();
+        return;
+      }
+      submitBtn.disabled=true; submitBtn.textContent='Sending…';
+      setTimeout(()=>{
+        form.style.display='none';
+        success.hidden=false;
+        const first = name.split(/\s+/)[0] || 'there';
+        document.getElementById('successText').textContent = `Thanks, ${first} — our team will be in touch to lock in your visit.`;
+      }, 700);
+    });
+
+    // Menu overlay
+    const menuOverlay = document.getElementById('menuOverlay');
+    const openMenuBtn = document.getElementById('openMenu');
+    function openMenu(){ menuOverlay.classList.add('open'); menuOverlay.setAttribute('aria-hidden','false'); openMenuBtn.setAttribute('aria-expanded','true'); lockScroll(true); }
+    function closeMenu(){ menuOverlay.classList.remove('open'); menuOverlay.setAttribute('aria-hidden','true'); openMenuBtn.setAttribute('aria-expanded','false'); if(!modal.classList.contains('open')) lockScroll(false); }
+    openMenuBtn.addEventListener('click', openMenu);
+    document.getElementById('closeMenu').addEventListener('click', closeMenu);
+    document.getElementById('menuBg').addEventListener('click', closeMenu);
+    document.querySelectorAll('[data-menu-link]').forEach(a=>a.addEventListener('click', (e)=>{
+      const href=a.getAttribute('href'); const t=document.querySelector(href);
+      if(t){ e.preventDefault(); closeMenu(); setTimeout(()=>lenis.scrollTo(t,{offset:-20}), 150); }
+    }));
+    document.getElementById('menuBook').addEventListener('click', ()=>{ closeMenu(); setTimeout(openModal, 180); });
+
+    // Esc
+    window.addEventListener('keydown', (e)=>{
+      if(e.key==='Escape'){ if(modal.classList.contains('open')) closeModal(); if(menuOverlay.classList.contains('open')) closeMenu(); }
+    });
+  </script>
+</body>
+</html>
