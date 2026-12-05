@@ -41,6 +41,8 @@ export const config = {
 
   contact: {
     recipient: 'senupriyangshu@gmail.com',
+    gmailUser: process.env.GMAIL_USER || '',
+    gmailAppPassword: process.env.GMAIL_APP_PASSWORD || '',
     web3formsKey: process.env.WEB3FORMS_ACCESS_KEY || '',
     formspreeEndpoint: process.env.FORMSPREE_ENDPOINT || '',
   },

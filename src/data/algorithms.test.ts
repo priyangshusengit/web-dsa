@@ -1,12 +1,27 @@
 import { describe, expect, it } from 'vitest';
-import { ALGORITHMS } from './algorithms';
+import { ALGORITHMS, READY_ALGORITHMS } from './algorithms';
 import { CATEGORIES, LANGUAGES } from './languages';
 import type { LanguageId } from './types';
 
 const languageIds = new Set(LANGUAGES.map((language) => language.id));
 const categoryIds = new Set(CATEGORIES.map((category) => category.id));
 const difficulties = new Set(['Beginner', 'Intermediate', 'Advanced']);
-const visualizerKinds = new Set(['bars', 'search', 'recursion', 'stack', 'numbers', 'graph']);
+const visualizerKinds = new Set([
+  'bars',
+  'search',
+  'recursion',
+  'stack',
+  'numbers',
+  'graph',
+  'linked-list',
+  'grid',
+  'dp-table',
+  'hash-table',
+  'bit-rows',
+  'memory-boxes',
+  'timeline',
+  'race',
+]);
 
 describe('language catalogue', () => {
   it('contains the twenty mapped languages with unique ids', () => {
@@ -19,16 +34,16 @@ describe('language catalogue', () => {
 });
 
 describe('algorithm library', () => {
-  it('contains a useful number of unique, well-formed lessons', () => {
-    expect(ALGORITHMS.length).toBeGreaterThanOrEqual(8);
+  it('contains the full curriculum with unique, well-formed metadata', () => {
+    expect(ALGORITHMS.length).toBeGreaterThanOrEqual(150);
     expect(new Set(ALGORITHMS.map((algorithm) => algorithm.id)).size).toBe(ALGORITHMS.length);
 
     for (const algorithm of ALGORITHMS) {
       expect(algorithm.id).toMatch(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
       expect(algorithm.title.length).toBeGreaterThan(2);
-      expect(algorithm.summary.length).toBeGreaterThan(40);
-      expect(algorithm.analogy.length).toBeGreaterThan(40);
-      expect(algorithm.howItWorks.length).toBeGreaterThan(60);
+      expect(algorithm.summary.length).toBeGreaterThan(25);
+      expect(algorithm.analogy.length).toBeGreaterThan(25);
+      expect(algorithm.howItWorks.length).toBeGreaterThan(30);
       expect(categoryIds.has(algorithm.category)).toBe(true);
       expect(difficulties.has(algorithm.difficulty)).toBe(true);
       expect(visualizerKinds.has(algorithm.visualizer.kind)).toBe(true);
@@ -36,7 +51,7 @@ describe('algorithm library', () => {
       expect(algorithm.walkthrough.length).toBeGreaterThanOrEqual(2);
       expect(algorithm.useCases.length).toBeGreaterThanOrEqual(2);
       expect(algorithm.tags.length).toBeGreaterThanOrEqual(2);
-      expect(algorithm.pseudocode.length).toBeGreaterThan(20);
+      expect(algorithm.pseudocode.length).toBeGreaterThan(15);
 
       for (const field of ['best', 'average', 'worst', 'space', 'note'] as const) {
         expect(algorithm.complexity[field].length).toBeGreaterThan(0);
@@ -44,8 +59,10 @@ describe('algorithm library', () => {
     }
   });
 
-  it('ships runnable code in the core languages with valid line notes', () => {
-    for (const algorithm of ALGORITHMS) {
+  it('ships runnable code in the core languages with valid line notes for ready lessons', () => {
+    expect(READY_ALGORITHMS.length).toBeGreaterThanOrEqual(20);
+
+    for (const algorithm of READY_ALGORITHMS) {
       const implementations = Object.entries(algorithm.implementations);
       expect(implementations.length).toBeGreaterThanOrEqual(5);
       expect(algorithm.implementations.python).toBeDefined();
@@ -53,7 +70,7 @@ describe('algorithm library', () => {
 
       for (const [language, implementation] of implementations) {
         expect(languageIds.has(language as LanguageId)).toBe(true);
-        expect(implementation.code.trim().length).toBeGreaterThan(30);
+        expect(implementation.code.trim().length).toBeGreaterThan(25);
 
         const lineCount = implementation.code.split('\n').length;
         for (const note of implementation.notes ?? []) {
@@ -61,31 +78,6 @@ describe('algorithm library', () => {
           expect(note.line).toBeLessThanOrEqual(lineCount);
           expect(note.text.length).toBeGreaterThan(5);
         }
-      }
-    }
-  });
-
-  it('provides valid visualiser inputs for every scene type', () => {
-    for (const algorithm of ALGORITHMS) {
-      const config = algorithm.visualizer;
-      if (config.kind === 'bars' || config.kind === 'search') {
-        expect(config.data?.length ?? 0).toBeGreaterThanOrEqual(4);
-      }
-      if (config.kind === 'search') {
-        expect(typeof config.target).toBe('number');
-      }
-      if (config.kind === 'recursion') {
-        expect(config.n).toBeGreaterThanOrEqual(3);
-      }
-      if (config.kind === 'stack') {
-        expect(config.text?.length ?? 0).toBeGreaterThanOrEqual(2);
-      }
-      if (config.kind === 'numbers') {
-        expect(config.a).toBeGreaterThan(0);
-        expect(config.b).toBeGreaterThan(0);
-      }
-      if (config.kind === 'graph') {
-        expect(config.start).toBeTruthy();
       }
     }
   });

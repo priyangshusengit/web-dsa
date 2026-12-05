@@ -1,4 +1,4 @@
-import { Check, CheckCircle2, Copy, Mail, Send } from 'lucide-react';
+import { AlertCircle, Check, CheckCircle2, Copy, Loader2, Mail, Send } from 'lucide-react';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import {
   MagneticButton,
@@ -8,6 +8,8 @@ import {
 import { LANGUAGES } from '../data/languages';
 
 const CONTACT_EMAIL = 'senupriyangshu@gmail.com';
+const CONTACT_COOLDOWN_MS = 30_000;
+const LAST_CONTACT_STORAGE_KEY = 'codelearn-contact-sent-at';
 
 interface FormState {
   name: string;
@@ -15,6 +17,7 @@ interface FormState {
   topic: string;
   language: string;
   message: string;
+  website: string; // honeypot
 }
 
 const EMPTY_FORM: FormState = {
@@ -23,9 +26,10 @@ const EMPTY_FORM: FormState = {
   topic: 'General question',
   language: '',
   message: '',
+  website: '',
 };
 
-type FormErrors = Partial<Record<keyof FormState, string>>;
+type FormErrors = Partial<Record<'name' | 'email' | 'message' | 'rateLimit', string>>;
 
 function validate(values: FormState): FormErrors {
   const errors: FormErrors = {};
@@ -43,10 +47,27 @@ function validate(values: FormState): FormErrors {
   return errors;
 }
 
+function buildMailtoHref(values: FormState): string {
+  const subject = encodeURIComponent(`New message from CodeLearn Contact Form`);
+  const body = encodeURIComponent(
+    [
+      `Name: ${values.name.trim()}`,
+      `Email: ${values.email.trim()}`,
+      `Topic: ${values.topic}`,
+      `Language: ${values.language || '(not specified)'}`,
+      '',
+      values.message.trim(),
+    ].join('\n'),
+  );
+  return `mailto:${CONTACT_EMAIL}?subject=${subject}&body=${body}`;
+}
+
 export function ContactPage() {
   const [values, setValues] = useState<FormState>(EMPTY_FORM);
   const [errors, setErrors] = useState<FormErrors>({});
-  const [submitted, setSubmitted] = useState(false);
+  const [status, setStatus] = useState<'idle' | 'sending' | 'success' | 'error'>('idle');
+  const [errorMessage, setErrorMessage] = useState('');
+  const lastSentAtRef = useRef<number>(0);
 
   const [copied, setCopied] = useState(false);
   const copyTimerRef = useRef<number | null>(null);
@@ -61,19 +82,128 @@ export function ContactPage() {
 
   const update = (field: keyof FormState, value: string) => {
     setValues((current) => ({ ...current, [field]: value }));
-    if (errors[field]) setErrors((current) => ({ ...current, [field]: undefined }));
-    setSubmitted(false);
+    if (field === 'name' || field === 'email' || field === 'message') {
+      if (errors[field] || errors.rateLimit) {
+        setErrors((current) => ({ ...current, [field]: undefined, rateLimit: undefined }));
+      }
+    }
+    if (status === 'success' || status === 'error') {
+      setStatus('idle');
+      setErrorMessage('');
+    }
+  };
+
+  const sendMessage = async () => {
+    if (status === 'sending') return;
+
+    // Silent honeypot spam trap
+    if (values.website.trim().length > 0) {
+      return;
+    }
+
+    const nextErrors = validate(values);
+    if (Object.keys(nextErrors).length > 0) {
+      setErrors(nextErrors);
+      setStatus('idle');
+      return;
+    }
+
+    const storedTs = Number(window.localStorage?.getItem(LAST_CONTACT_STORAGE_KEY) || '0');
+    const lastTs = Math.max(lastSentAtRef.current, Number.isFinite(storedTs) ? storedTs : 0);
+    const elapsed = Date.now() - lastTs;
+    if (lastTs > 0 && elapsed < CONTACT_COOLDOWN_MS) {
+      const waitSec = Math.max(1, Math.ceil((CONTACT_COOLDOWN_MS - elapsed) / 1000));
+      setErrors({ rateLimit: `Please wait ${waitSec}s before sending another message.` });
+      return;
+    }
+
+    setErrors({});
+    setStatus('sending');
+    setErrorMessage('');
+
+    const payload = {
+      name: values.name.trim(),
+      email: values.email.trim(),
+      topic: values.topic,
+      language: values.language,
+      message: values.message.trim(),
+      website: values.website,
+    };
+
+    const metaEnv = (import.meta as unknown as { env?: Record<string, string | undefined> }).env;
+    const formspreeEndpoint = metaEnv?.VITE_FORMSPREE_ENDPOINT?.trim();
+    const web3formsKey = metaEnv?.VITE_WEB3FORMS_ACCESS_KEY?.trim();
+
+    try {
+      let response: Response;
+      if (formspreeEndpoint) {
+        response = await fetch(formspreeEndpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({
+            name: payload.name,
+            email: payload.email,
+            topic: payload.topic,
+            language: payload.language,
+            message: payload.message,
+            _replyto: payload.email,
+            _subject: 'New message from CodeLearn Contact Form',
+          }),
+        });
+      } else if (web3formsKey) {
+        response = await fetch('https://api.web3forms.com/submit', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({
+            access_key: web3formsKey,
+            to: CONTACT_EMAIL,
+            subject: 'New message from CodeLearn Contact Form',
+            from_name: payload.name,
+            replyto: payload.email,
+            email: payload.email,
+            message: `Topic: ${payload.topic}\nLanguage: ${payload.language || '(not specified)'}\n\n${payload.message}`,
+          }),
+        });
+      } else {
+        response = await fetch('/api/contact', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+      }
+
+      if (!response.ok) {
+        const body = await response.json().catch(() => null);
+        throw new Error(
+          body?.error?.message ||
+            body?.message ||
+            `Could not send your message. Please email ${CONTACT_EMAIL} directly.`,
+        );
+      }
+
+      const now = Date.now();
+      lastSentAtRef.current = now;
+      try {
+        window.localStorage?.setItem(LAST_CONTACT_STORAGE_KEY, String(now));
+      } catch {
+        // Ignore storage restrictions.
+      }
+
+      setStatus('success');
+      setValues(EMPTY_FORM);
+    } catch (error) {
+      setStatus('error');
+      setErrorMessage(
+        error instanceof Error && error.message
+          ? error.message
+          : `Could not send your message. Please email ${CONTACT_EMAIL} directly.`,
+      );
+    }
   };
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const nextErrors = validate(values);
-    setErrors(nextErrors);
-    if (Object.keys(nextErrors).length > 0) {
-      setSubmitted(false);
-      return;
-    }
-    setSubmitted(true);
+    void sendMessage();
   };
 
   const handleCopyEmail = async () => {
@@ -112,9 +242,9 @@ export function ContactPage() {
     }
   };
 
-  const inputClass = (field: keyof FormState) =>
+  const inputClass = (hasError: boolean) =>
     `mt-1.5 w-full rounded-xl border bg-[#060706]/80 px-3.5 py-2.5 text-sm text-[#F5F7F5] outline-none transition placeholder:text-[#687068] focus:ring-2 ${
-      errors[field]
+      hasError
         ? 'border-rose-400/50 focus:border-rose-400 focus:ring-rose-500/20'
         : 'border-white/[0.08] focus:border-[#D4FF2B]/55 focus:ring-[#D4FF2B]/20'
     }`;
@@ -146,26 +276,59 @@ export function ContactPage() {
         <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start lg:gap-10">
           <RevealBlock>
             <section className="obsidian-glass rounded-3xl p-6 shadow-2xl shadow-black/40 sm:p-8">
-              {submitted && (
-                <div className="mb-6 flex items-start gap-3 rounded-2xl border border-emerald-400/35 bg-emerald-400/10 p-4">
-                  <CheckCircle2
-                    size={20}
-                    className="mt-0.5 shrink-0 text-emerald-300"
-                    aria-hidden="true"
-                  />
-                  <div>
-                    <p className="text-sm font-bold text-emerald-300">
-                      Thanks, {values.name.trim()} — your message passed validation.
-                    </p>
-                    <p className="mt-1 text-xs leading-relaxed text-[#9AA39A]">
-                      This prototype stores nothing yet. Connect a form service or backend before
-                      launch to receive submissions by email.
-                    </p>
+              <div aria-live="polite">
+                {status === 'success' && (
+                  <div className="mb-6 flex items-start gap-3 rounded-2xl border border-emerald-400/35 bg-emerald-400/10 p-4">
+                    <CheckCircle2
+                      size={20}
+                      className="mt-0.5 shrink-0 text-emerald-300"
+                      aria-hidden="true"
+                    />
+                    <div>
+                      <p className="text-sm font-bold text-emerald-300">
+                        Thanks! Your message has been sent.
+                      </p>
+                      <p className="mt-1 text-xs leading-relaxed text-[#9AA39A]">
+                        Your note was delivered to {CONTACT_EMAIL}.
+                      </p>
+                    </div>
                   </div>
-                </div>
-              )}
+                )}
+
+                {status === 'error' && (
+                  <div
+                    role="alert"
+                    className="mb-6 flex items-start gap-3 rounded-2xl border border-rose-400/30 bg-rose-400/10 p-4 text-xs text-rose-200"
+                  >
+                    <AlertCircle size={18} className="mt-0.5 shrink-0 text-rose-300" aria-hidden="true" />
+                    <div className="space-y-1.5">
+                      <p className="font-bold text-rose-200">{errorMessage}</p>
+                      <a
+                        href={buildMailtoHref(values)}
+                        className="inline-flex items-center gap-1 font-mono font-semibold text-[#D4FF2B] hover:text-[#E2FF66]"
+                      >
+                        Open pre-filled email to {CONTACT_EMAIL}
+                      </a>
+                    </div>
+                  </div>
+                )}
+              </div>
 
               <form onSubmit={handleSubmit} noValidate>
+                {/* Hidden honeypot */}
+                <div className="sr-only" aria-hidden="true">
+                  <label htmlFor="contact-website">Website</label>
+                  <input
+                    id="contact-website"
+                    name="website"
+                    type="text"
+                    tabIndex={-1}
+                    autoComplete="off"
+                    value={values.website}
+                    onChange={(event) => update('website', event.target.value)}
+                  />
+                </div>
+
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div>
                     <label htmlFor="contact-name" className="text-xs font-bold text-[#F5F7F5]">
@@ -174,12 +337,13 @@ export function ContactPage() {
                     <input
                       id="contact-name"
                       type="text"
+                      required
                       value={values.name}
                       onChange={(event) => update('name', event.target.value)}
                       placeholder="Ada Lovelace"
                       aria-invalid={Boolean(errors.name)}
                       aria-describedby={errors.name ? 'contact-name-error' : undefined}
-                      className={inputClass('name')}
+                      className={inputClass(Boolean(errors.name))}
                     />
                     {errors.name && (
                       <p
@@ -198,12 +362,13 @@ export function ContactPage() {
                     <input
                       id="contact-email"
                       type="email"
+                      required
                       value={values.email}
                       onChange={(event) => update('email', event.target.value)}
                       placeholder="you@example.com"
                       aria-invalid={Boolean(errors.email)}
                       aria-describedby={errors.email ? 'contact-email-error' : undefined}
-                      className={inputClass('email')}
+                      className={inputClass(Boolean(errors.email))}
                     />
                     {errors.email && (
                       <p
@@ -225,7 +390,7 @@ export function ContactPage() {
                       id="contact-topic"
                       value={values.topic}
                       onChange={(event) => update('topic', event.target.value)}
-                      className={inputClass('topic')}
+                      className={inputClass(false)}
                     >
                       <option className="bg-[#101210]">General question</option>
                       <option className="bg-[#101210]">Request a language</option>
@@ -243,7 +408,7 @@ export function ContactPage() {
                       id="contact-language"
                       value={values.language}
                       onChange={(event) => update('language', event.target.value)}
-                      className={inputClass('language')}
+                      className={inputClass(false)}
                     >
                       <option value="" className="bg-[#101210]">
                         Select a language
@@ -264,12 +429,13 @@ export function ContactPage() {
                   <textarea
                     id="contact-message"
                     rows={6}
+                    required
                     value={values.message}
                     onChange={(event) => update('message', event.target.value)}
                     placeholder="What are you trying to learn? Which part felt unclear?"
                     aria-invalid={Boolean(errors.message)}
                     aria-describedby={errors.message ? 'contact-message-error' : undefined}
-                    className={`${inputClass('message')} resize-y`}
+                    className={`${inputClass(Boolean(errors.message))} resize-y`}
                   />
                   {errors.message && (
                     <p
@@ -281,16 +447,35 @@ export function ContactPage() {
                   )}
                 </div>
 
+                {errors.rateLimit && (
+                  <p
+                    role="alert"
+                    className="mt-3 rounded-xl border border-amber-400/30 bg-amber-400/10 px-3 py-2 text-[11px] font-semibold text-amber-200"
+                  >
+                    {errors.rateLimit}
+                  </p>
+                )}
+
                 <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                   <p className="font-mono text-[10px] leading-relaxed text-[#687068]">
-                    Prototype form — validation runs locally. Connect a backend or form service to
-                    receive messages.
+                    Messages are sent directly to {CONTACT_EMAIL}.
                   </p>
                   <MagneticButton
                     type="submit"
-                    className="inline-flex h-11 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-[#D4FF2B] px-5 text-sm font-bold text-[#060706] shadow-[0_0_24px_rgba(212,255,43,0.22)] transition-colors hover:bg-[#E2FF66]"
+                    disabled={status === 'sending'}
+                    className="inline-flex h-11 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-[#D4FF2B] px-5 text-sm font-bold text-[#060706] shadow-[0_0_24px_rgba(212,255,43,0.22)] transition-colors hover:bg-[#E2FF66] disabled:cursor-not-allowed disabled:opacity-60"
                   >
-                    <Send size={15} aria-hidden="true" /> Send message
+                    {status === 'sending' ? (
+                      <>
+                        <Loader2 size={15} className="animate-spin" aria-hidden="true" />
+                        Sending…
+                      </>
+                    ) : (
+                      <>
+                        <Send size={15} aria-hidden="true" />
+                        Send message
+                      </>
+                    )}
                   </MagneticButton>
                 </div>
               </form>

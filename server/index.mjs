@@ -1,4 +1,5 @@
 import express from 'express';
+import nodemailer from 'nodemailer';
 import path from 'node:path';
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -118,6 +119,146 @@ app.post('/api/ai-debug', aiLimiter, async (req, res, next) => {
     res.setHeader('Cache-Control', 'no-store');
     const review = await reviewWithGemini(payload);
     res.json({ review });
+  } catch (error) {
+    next(error);
+  }
+});
+
+function escapeHtml(value) {
+  return String(value)
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;');
+}
+
+app.post('/api/contact', contactLimiter, async (req, res, next) => {
+  try {
+    const body = req.body && typeof req.body === 'object' ? req.body : {};
+    if (typeof body.website === 'string' && body.website.trim().length > 0) {
+      throw new AppError('Invalid submission.', { status: 400, code: 'SPAM_DETECTED' });
+    }
+
+    const name = typeof body.name === 'string' ? body.name.trim() : '';
+    const email = typeof body.email === 'string' ? body.email.trim() : '';
+    const topic = typeof body.topic === 'string' ? body.topic.trim() : 'General question';
+    const language = typeof body.language === 'string' ? body.language.trim() : '';
+    const message = typeof body.message === 'string' ? body.message.trim() : '';
+
+    if (!name || name.length > 120) {
+      throw new AppError('Please tell us your name (max 120 characters).', {
+        status: 400,
+        code: 'INVALID_NAME',
+      });
+    }
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      throw new AppError('Please enter a valid email address.', {
+        status: 400,
+        code: 'INVALID_EMAIL',
+      });
+    }
+    if (message.length < 10 || message.length > 5000) {
+      throw new AppError('Message must be between 10 and 5000 characters.', {
+        status: 400,
+        code: 'INVALID_MESSAGE',
+      });
+    }
+
+    const { recipient, gmailUser, gmailAppPassword, web3formsKey, formspreeEndpoint } =
+      config.contact;
+    const subject = 'New message from CodeLearn Contact Form';
+    const plainText = [
+      `Name: ${name}`,
+      `Email: ${email}`,
+      `Topic: ${topic || 'General question'}`,
+      `Language: ${language || '(not specified)'}`,
+      '',
+      'Message:',
+      message,
+    ].join('\n');
+
+    res.setHeader('Cache-Control', 'no-store');
+
+    if (gmailUser && gmailAppPassword) {
+      const transporter = nodemailer.createTransport({
+        service: 'gmail',
+        auth: { user: gmailUser, pass: gmailAppPassword },
+      });
+      await transporter.sendMail({
+        from: `"CodeLearn Contact" <${gmailUser}>`,
+        to: recipient,
+        replyTo: email,
+        subject,
+        text: plainText,
+        html: `
+          <div style="font-family:sans-serif;line-height:1.6;color:#111">
+            <h2>${subject}</h2>
+            <p><strong>Name:</strong> ${escapeHtml(name)}</p>
+            <p><strong>Email:</strong> ${escapeHtml(email)}</p>
+            <p><strong>Topic:</strong> ${escapeHtml(topic || 'General question')}</p>
+            <p><strong>Language:</strong> ${escapeHtml(language || '(not specified)')}</p>
+            <hr />
+            <p style="white-space:pre-wrap">${escapeHtml(message)}</p>
+          </div>
+        `,
+      });
+      res.json({ ok: true, delivered: true });
+      return;
+    }
+
+    if (formspreeEndpoint) {
+      const upstream = await fetch(formspreeEndpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({
+          name,
+          email,
+          topic,
+          language,
+          message,
+          _replyto: email,
+          _subject: subject,
+        }),
+      });
+      if (!upstream.ok) {
+        throw new AppError('Could not deliver your message. Please try again.', {
+          status: 502,
+          code: 'DELIVERY_FAILED',
+        });
+      }
+      res.json({ ok: true, delivered: true });
+      return;
+    }
+
+    if (web3formsKey) {
+      const upstream = await fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({
+          access_key: web3formsKey,
+          to: recipient,
+          subject,
+          from_name: name,
+          replyto: email,
+          email,
+          message: plainText,
+        }),
+      });
+      const data = await upstream.json().catch(() => null);
+      if (!upstream.ok || !data?.success) {
+        throw new AppError('Could not deliver your message. Please try again.', {
+          status: 502,
+          code: 'DELIVERY_FAILED',
+        });
+      }
+      res.json({ ok: true, delivered: true });
+      return;
+    }
+
+    throw new AppError(
+      `Email delivery is not configured yet. Please email ${recipient} directly.`,
+      { status: 503, code: 'EMAIL_NOT_CONFIGURED' },
+    );
   } catch (error) {
     next(error);
   }
