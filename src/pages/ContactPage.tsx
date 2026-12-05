@@ -1,11 +1,13 @@
-import { CheckCircle2, Clock, Mail, Send, Sparkles } from 'lucide-react';
-import { useState, type FormEvent } from 'react';
+import { Check, CheckCircle2, Copy, Mail, Send } from 'lucide-react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import {
   MagneticButton,
   RevealBlock,
   SpotlightCard,
 } from '../components/motion/ObsidianPrimitives';
 import { LANGUAGES } from '../data/languages';
+
+const CONTACT_EMAIL = 'senupriyangshu@gmail.com';
 
 interface FormState {
   name: string;
@@ -46,6 +48,17 @@ export function ContactPage() {
   const [errors, setErrors] = useState<FormErrors>({});
   const [submitted, setSubmitted] = useState(false);
 
+  const [copied, setCopied] = useState(false);
+  const copyTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current);
+      }
+    };
+  }, []);
+
   const update = (field: keyof FormState, value: string) => {
     setValues((current) => ({ ...current, [field]: value }));
     if (errors[field]) setErrors((current) => ({ ...current, [field]: undefined }));
@@ -61,6 +74,42 @@ export function ContactPage() {
       return;
     }
     setSubmitted(true);
+  };
+
+  const handleCopyEmail = async () => {
+    let didCopy = false;
+    try {
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        await navigator.clipboard.writeText(CONTACT_EMAIL);
+        didCopy = true;
+      }
+    } catch {
+      didCopy = false;
+    }
+
+    if (!didCopy) {
+      const textarea = document.createElement('textarea');
+      textarea.value = CONTACT_EMAIL;
+      textarea.setAttribute('readonly', '');
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        didCopy = document.execCommand('copy');
+      } catch {
+        didCopy = false;
+      }
+      document.body.removeChild(textarea);
+    }
+
+    if (didCopy) {
+      setCopied(true);
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current);
+      }
+      copyTimerRef.current = window.setTimeout(() => setCopied(false), 2000);
+    }
   };
 
   const inputClass = (field: keyof FormState) =>
@@ -94,7 +143,7 @@ export function ContactPage() {
       </section>
 
       <div className="mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
-        <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-12">
+        <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start lg:gap-10">
           <RevealBlock>
             <section className="obsidian-glass rounded-3xl p-6 shadow-2xl shadow-black/40 sm:p-8">
               {submitted && (
@@ -133,7 +182,10 @@ export function ContactPage() {
                       className={inputClass('name')}
                     />
                     {errors.name && (
-                      <p id="contact-name-error" className="mt-1 text-[11px] font-semibold text-rose-400">
+                      <p
+                        id="contact-name-error"
+                        className="mt-1 text-[11px] font-semibold text-rose-400"
+                      >
                         {errors.name}
                       </p>
                     )}
@@ -154,7 +206,10 @@ export function ContactPage() {
                       className={inputClass('email')}
                     />
                     {errors.email && (
-                      <p id="contact-email-error" className="mt-1 text-[11px] font-semibold text-rose-400">
+                      <p
+                        id="contact-email-error"
+                        className="mt-1 text-[11px] font-semibold text-rose-400"
+                      >
                         {errors.email}
                       </p>
                     )}
@@ -190,7 +245,9 @@ export function ContactPage() {
                       onChange={(event) => update('language', event.target.value)}
                       className={inputClass('language')}
                     >
-                      <option value="" className="bg-[#101210]">Select a language</option>
+                      <option value="" className="bg-[#101210]">
+                        Select a language
+                      </option>
                       {LANGUAGES.map((language) => (
                         <option key={language.id} value={language.name} className="bg-[#101210]">
                           {language.name}
@@ -215,7 +272,10 @@ export function ContactPage() {
                     className={`${inputClass('message')} resize-y`}
                   />
                   {errors.message && (
-                    <p id="contact-message-error" className="mt-1 text-[11px] font-semibold text-rose-400">
+                    <p
+                      id="contact-message-error"
+                      className="mt-1 text-[11px] font-semibold text-rose-400"
+                    >
                       {errors.message}
                     </p>
                   )}
@@ -228,7 +288,7 @@ export function ContactPage() {
                   </p>
                   <MagneticButton
                     type="submit"
-                    className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-[#D4FF2B] px-5 text-sm font-bold text-[#060706] shadow-[0_0_24px_rgba(212,255,43,0.22)] transition-colors hover:bg-[#E2FF66]"
+                    className="inline-flex h-11 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-[#D4FF2B] px-5 text-sm font-bold text-[#060706] shadow-[0_0_24px_rgba(212,255,43,0.22)] transition-colors hover:bg-[#E2FF66]"
                   >
                     <Send size={15} aria-hidden="true" /> Send message
                   </MagneticButton>
@@ -240,46 +300,44 @@ export function ContactPage() {
           <aside className="space-y-4">
             <RevealBlock delay={60}>
               <SpotlightCard className="rounded-2xl p-5">
-                <span className="grid h-9 w-9 place-items-center rounded-lg border border-[#D4FF2B]/30 bg-[#D4FF2B]/10 text-[#D4FF2B]">
-                  <Mail size={17} aria-hidden="true" />
-                </span>
-                <h2 className="mt-3 text-sm font-bold text-[#F5F7F5]">Email us</h2>
-                <a
-                  href="mailto:hello@codelearn.dev"
-                  className="mt-1 block font-mono text-sm font-semibold text-[#D4FF2B] hover:text-[#E2FF66]"
-                >
-                  hello@codelearn.dev
-                </a>
-                <p className="mt-2 text-xs leading-relaxed text-[#9AA39A]">
-                  Replace this address with your own business email before launch.
-                </p>
-              </SpotlightCard>
-            </RevealBlock>
+                <div className="flex items-center gap-3">
+                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-[#D4FF2B]/30 bg-[#D4FF2B]/10 text-[#D4FF2B]">
+                    <Mail size={17} aria-hidden="true" />
+                  </span>
+                  <p className="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-[#687068]">
+                    EMAIL
+                  </p>
+                </div>
 
-            <RevealBlock delay={100}>
-              <SpotlightCard className="rounded-2xl p-5">
-                <span className="grid h-9 w-9 place-items-center rounded-lg border border-[#65A30D]/40 bg-[#101210]/60 text-[#D4FF2B]">
-                  <Clock size={17} aria-hidden="true" />
+                <div className="mt-3.5 flex items-center justify-between gap-2">
+                  <a
+                    href={`mailto:${CONTACT_EMAIL}`}
+                    className="min-w-0 flex-1 select-all break-all font-mono text-[12.5px] font-semibold text-[#D4FF2B] transition-colors hover:text-[#E2FF66] sm:text-[13px]"
+                  >
+                    {CONTACT_EMAIL}
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() => void handleCopyEmail()}
+                    aria-label="Copy email address"
+                    className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg border border-white/[0.08] bg-white/[0.04] px-2.5 font-mono text-[11px] font-semibold text-[#F5F7F5] transition hover:border-[#D4FF2B]/35 hover:text-[#D4FF2B]"
+                  >
+                    {copied ? (
+                      <>
+                        <Check size={12} className="text-[#D4FF2B]" aria-hidden="true" />
+                        <span>Copied</span>
+                      </>
+                    ) : (
+                      <>
+                        <Copy size={12} aria-hidden="true" />
+                        <span>Copy</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+                <span className="sr-only" aria-live="polite">
+                  {copied ? 'Email copied to clipboard' : ''}
                 </span>
-                <h2 className="mt-3 text-sm font-bold text-[#F5F7F5]">Response time</h2>
-                <p className="mt-1 text-xs leading-relaxed text-[#9AA39A]">
-                  We aim to reply within two business days. Language requests are reviewed weekly.
-                </p>
-              </SpotlightCard>
-            </RevealBlock>
-
-            <RevealBlock delay={140}>
-              <SpotlightCard className="rounded-2xl border-[#D4FF2B]/25 bg-[#D4FF2B]/[0.06] p-5">
-                <span className="grid h-9 w-9 place-items-center rounded-lg border border-[#D4FF2B]/30 bg-[#D4FF2B]/15 text-[#D4FF2B]">
-                  <Sparkles size={17} aria-hidden="true" />
-                </span>
-                <h2 className="mt-3 text-sm font-bold text-[#F5F7F5]">
-                  Requesting a language?
-                </h2>
-                <p className="mt-1 text-xs leading-relaxed text-[#9AA39A]">
-                  Include the algorithm you want it for and your experience level. It helps us
-                  prioritise the right lesson.
-                </p>
               </SpotlightCard>
             </RevealBlock>
           </aside>

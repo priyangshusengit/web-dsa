@@ -25,3 +25,8 @@ export const aiLimiter = jsonLimiter(
   config.limits.aiRateMax,
   'Too many AI review requests. Wait a minute and try again.',
 );
+
+export const contactLimiter = jsonLimiter(
+  6,
+  'Too many language requests. Wait a minute and try again.',
+);

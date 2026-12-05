@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { config, LANGUAGE_MAP } from './config.mjs';
 import { AppError, SandboxError } from './lib/errors.mjs';
-import { aiLimiter, runLimiter } from './lib/rateLimit.mjs';
+import { aiLimiter, contactLimiter, runLimiter } from './lib/rateLimit.mjs';
 import { supportedLanguages, validateAiRequest, validateRunRequest } from './lib/validation.mjs';
 import { runWithPiston } from './providers/piston.mjs';
 import { runWithJudge0 } from './providers/judge0.mjs';
@@ -118,6 +118,99 @@ app.post('/api/ai-debug', aiLimiter, async (req, res, next) => {
     res.setHeader('Cache-Control', 'no-store');
     const review = await reviewWithGemini(payload);
     res.json({ review });
+  } catch (error) {
+    next(error);
+  }
+});
+
+app.post('/api/language-request', contactLimiter, async (req, res, next) => {
+  try {
+    const body = req.body && typeof req.body === 'object' ? req.body : {};
+    if (typeof body.website === 'string' && body.website.trim().length > 0) {
+      throw new AppError('Invalid submission.', { status: 400, code: 'SPAM_DETECTED' });
+    }
+
+    const language = typeof body.language === 'string' ? body.language.trim() : '';
+    const reason = typeof body.reason === 'string' ? body.reason.trim() : '';
+    const email = typeof body.email === 'string' ? body.email.trim() : '';
+
+    if (language.length < 2 || language.length > 40) {
+      throw new AppError('Language name must be between 2 and 40 characters.', {
+        status: 400,
+        code: 'INVALID_LANGUAGE_REQUEST',
+      });
+    }
+    if (reason.length > 240) {
+      throw new AppError('Reason must be 240 characters or fewer.', {
+        status: 400,
+        code: 'INVALID_REASON_LENGTH',
+      });
+    }
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      throw new AppError('Please enter a valid email address.', {
+        status: 400,
+        code: 'INVALID_EMAIL',
+      });
+    }
+
+    const { recipient, web3formsKey, formspreeEndpoint } = config.contact;
+    res.setHeader('Cache-Control', 'no-store');
+
+    if (formspreeEndpoint) {
+      const upstream = await fetch(formspreeEndpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({
+          language,
+          reason: reason || '(none provided)',
+          email: email || '(not provided)',
+          _replyto: email || undefined,
+          _subject: `CodeLearn language request: ${language}`,
+          recipient,
+        }),
+      });
+      if (!upstream.ok) {
+        throw new AppError('Could not deliver the language request. Please try again.', {
+          status: 502,
+          code: 'DELIVERY_FAILED',
+        });
+      }
+      res.json({ ok: true, delivered: true });
+      return;
+    }
+
+    if (web3formsKey) {
+      const upstream = await fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({
+          access_key: web3formsKey,
+          to: recipient,
+          subject: `CodeLearn language request: ${language}`,
+          from_name: 'CodeLearn Language Request',
+          ...(email ? { replyto: email, email } : {}),
+          message: [
+            `Requested language: ${language}`,
+            `Why: ${reason || '(none provided)'}`,
+            `Reply email: ${email || '(not provided)'}`,
+          ].join('\n'),
+        }),
+      });
+      const data = await upstream.json().catch(() => null);
+      if (!upstream.ok || !data?.success) {
+        throw new AppError('Could not deliver the language request. Please try again.', {
+          status: 502,
+          code: 'DELIVERY_FAILED',
+        });
+      }
+      res.json({ ok: true, delivered: true });
+      return;
+    }
+
+    throw new AppError(
+      'Language request email delivery is not configured yet. Use the pre-filled email fallback or try again.',
+      { status: 503, code: 'DELIVERY_NOT_CONFIGURED' },
+    );
   } catch (error) {
     next(error);
   }

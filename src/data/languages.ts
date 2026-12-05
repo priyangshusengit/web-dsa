@@ -25,11 +25,23 @@ export const LANGUAGES: Language[] = [
 
 export const CATEGORIES: Category[] = [
   { id: 'sorting', name: 'Sorting', description: 'Put things in order, one comparison at a time.' },
+  { id: 'array-techniques', name: 'Array Techniques', description: 'Pointers, windows, and linear passes over arrays.' },
   { id: 'searching', name: 'Searching', description: 'Find a needle in a haystack without checking everything.' },
-  { id: 'recursion', name: 'Recursion', description: 'Solve a problem by solving a smaller version of itself.' },
-  { id: 'data-structures', name: 'Data Structures', description: 'Organise data so the right operation becomes easy.' },
+  { id: 'recursion', name: 'Recursion & Backtracking', description: 'Solve a problem by exploring smaller subproblems cleanly.' },
+  { id: 'data-structures', name: 'Data Structures', description: 'Organise data so the right operation becomes fast.' },
+  { id: 'linked-lists', name: 'Linked List Problems', description: 'Rewire pointers carefully in linear node chains.' },
+  { id: 'trees', name: 'Trees', description: 'Hierarchical branching structures and traversals.' },
+  { id: 'graphs', name: 'Graphs', description: 'Navigate networks of nodes, edges, and shortest paths.' },
+  { id: 'strings', name: 'Strings', description: 'Pattern matching, sliding windows, and bracket rules.' },
+  { id: 'dynamic-programming', name: 'Dynamic Programming', description: 'Cache overlapping subproblems in tables.' },
+  { id: 'greedy', name: 'Greedy', description: 'Make the locally optimal step at every decision point.' },
   { id: 'math', name: 'Math', description: 'Classic number algorithms that power modern software.' },
-  { id: 'graphs', name: 'Graphs', description: 'Navigate networks of nodes and edges.' },
+  { id: 'bit-manipulation', name: 'Bit Manipulation', description: 'Operate directly on binary bits and masks.' },
+  { id: 'beginner-fundamentals', name: 'Beginner Fundamentals', description: 'Variables, loops, branches, and functions from scratch.' },
+  { id: 'core-concepts', name: 'Core Concepts', description: 'Memory models, references, closures, and async execution.' },
+  { id: 'big-o', name: 'Big-O', description: 'Watch how time complexity scales side by side.' },
+  { id: 'systems', name: 'Systems', description: 'Caches, rate limiters, schedulers, and load balancers.' },
+  { id: 'fun-shareable', name: 'Fun & Shareable', description: 'Fractals, cellular automata, mazes, and game AI.' },
 ];
 
 export const languageById = new Map<LanguageId, Language>(

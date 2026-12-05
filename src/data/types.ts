@@ -22,13 +22,27 @@ export type LanguageId =
 
 export type CategoryId =
   | 'sorting'
+  | 'array-techniques'
   | 'searching'
   | 'recursion'
   | 'data-structures'
+  | 'linked-lists'
+  | 'trees'
+  | 'graphs'
+  | 'strings'
+  | 'dynamic-programming'
+  | 'greedy'
   | 'math'
-  | 'graphs';
+  | 'bit-manipulation'
+  | 'beginner-fundamentals'
+  | 'core-concepts'
+  | 'big-o'
+  | 'systems'
+  | 'fun-shareable';
 
 export type Difficulty = 'Beginner' | 'Intermediate' | 'Advanced';
+
+export type LessonStatus = 'ready' | 'coming-soon';
 
 export type VisualizerKind =
   | 'bars'
@@ -36,7 +50,15 @@ export type VisualizerKind =
   | 'recursion'
   | 'stack'
   | 'numbers'
-  | 'graph';
+  | 'graph'
+  | 'linked-list'
+  | 'grid'
+  | 'dp-table'
+  | 'hash-table'
+  | 'bit-rows'
+  | 'memory-boxes'
+  | 'timeline'
+  | 'race';
 
 export interface Language {
   id: LanguageId;
@@ -81,6 +103,13 @@ export interface WalkthroughItem {
   detail: string;
 }
 
+export interface QuizQuestion {
+  question: string;
+  options: [string, string, string] | string[];
+  correctIndex: number;
+  explanation: string;
+}
+
 export interface VisualizerConfig {
   kind: VisualizerKind;
   /** Input data for the visualiser. Its shape depends on `kind`. */
@@ -91,14 +120,21 @@ export interface VisualizerConfig {
   a?: number;
   b?: number;
   start?: string;
+  mode?: string;
+  rows?: number;
+  cols?: number;
 }
 
 export interface Algorithm {
   id: string;
+  slug?: string;
   title: string;
   category: CategoryId;
   difficulty: Difficulty;
+  status?: LessonStatus;
+  hook?: string;
   summary: string;
+  realWorldUse?: string;
   analogy: string;
   howItWorks: string;
   steps: string[];
@@ -111,4 +147,6 @@ export interface Algorithm {
   tags: string[];
   commonMistakes?: string[];
   proTips?: string[];
+  quiz?: QuizQuestion[];
+  compareLabel?: string;
 }

@@ -39,6 +39,12 @@ export const config = {
     baseUrl: 'https://generativelanguage.googleapis.com/v1beta',
   },
 
+  contact: {
+    recipient: 'senupriyangshu@gmail.com',
+    web3formsKey: process.env.WEB3FORMS_ACCESS_KEY || '',
+    formspreeEndpoint: process.env.FORMSPREE_ENDPOINT || '',
+  },
+
   limits: {
     maxSourceBytes: numberEnv('MAX_SOURCE_BYTES', 50 * 1024),
     maxStdinBytes: numberEnv('MAX_STDIN_BYTES', 10 * 1024),
