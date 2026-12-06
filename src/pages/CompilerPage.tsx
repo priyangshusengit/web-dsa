@@ -251,6 +251,11 @@ export function CompilerPage() {
       setServerState('online');
       setAiConfigured(health.aiConfigured);
       setExecutionProvider(health.executionProvider);
+      setRunError((prev) =>
+        prev && (prev.includes('404') || prev.includes('Could not reach') || prev.includes('backend'))
+          ? null
+          : prev,
+      );
     } catch {
       setServerState('offline');
       setAiConfigured(false);
@@ -748,10 +753,21 @@ export function CompilerPage() {
           {runError && (
             <div
               role="alert"
-              className="mt-3 flex items-start gap-2 rounded-xl border border-rose-400/30 bg-rose-400/10 px-3 py-2 text-xs text-rose-200"
+              className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-rose-400/30 bg-rose-400/10 px-3 py-2 text-xs text-rose-200"
             >
-              <AlertTriangle size={14} className="mt-0.5 shrink-0 text-rose-300" aria-hidden="true" />
-              <span>{runError}</span>
+              <div className="flex items-start gap-2">
+                <AlertTriangle size={14} className="mt-0.5 shrink-0 text-rose-300" aria-hidden="true" />
+                <span>{runError}</span>
+              </div>
+              {serverState === 'offline' && (
+                <button
+                  type="button"
+                  onClick={() => void refreshHealth()}
+                  className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-rose-300/30 bg-rose-400/15 px-2.5 py-1 font-mono text-[10px] font-bold text-rose-100 transition hover:border-rose-200/50 hover:bg-rose-400/25"
+                >
+                  <RefreshCw size={11} aria-hidden="true" /> Retry
+                </button>
+              )}
             </div>
           )}
         </section>

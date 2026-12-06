@@ -115,9 +115,25 @@ async function runIsolatedNode({ language, source, stdin }) {
 
   try {
     return await new Promise((resolve) => {
+      const nodeMajor = Number(process.versions.node.split('.')[0] || 0);
+      const nodeFlags = [];
+      if (process.allowedNodeEnvironmentFlags?.has('--permission')) {
+        nodeFlags.push('--permission', `--allow-fs-read=${entryFile}`);
+      } else if (process.allowedNodeEnvironmentFlags?.has('--experimental-permission')) {
+        nodeFlags.push('--experimental-permission', `--allow-fs-read=${entryFile}`);
+      }
+      if (
+        language.id === 'typescript' &&
+        nodeMajor < 24 &&
+        process.allowedNodeEnvironmentFlags?.has('--experimental-strip-types')
+      ) {
+        nodeFlags.push('--experimental-strip-types');
+      }
+      nodeFlags.push('--no-warnings', entryFile);
+
       const child = spawn(
         process.execPath,
-        ['--permission', `--allow-fs-read=${entryFile}`, '--no-warnings', entryFile],
+        nodeFlags,
         {
           cwd: tempDir,
           env: {},

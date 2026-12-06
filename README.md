@@ -118,21 +118,16 @@ GEMINI_MODEL=gemini-2.5-flash
 
 ### 4. Run the app
 
-Terminal 1 — backend API on `http://localhost:8787`:
-
-```bash
-npm run server:dev
-```
-
-Terminal 2 — frontend on `http://localhost:5173`:
-
 ```bash
 npm run dev
 ```
 
-Open <http://localhost:5173/compiler>.
+This starts both the backend API on `http://localhost:8787` and the frontend on
+`http://localhost:5173`. Open <http://localhost:5173/compiler>.
 
-Vite proxies `/api` to the backend in both dev and preview mode.
+If you prefer separate terminals, run `npm run server:dev` for the API and
+`npm run dev:web` for the frontend. Vite proxies `/api` to the backend in both
+dev and preview mode.
 
 ### Production
 
@@ -147,7 +142,8 @@ The backend serves `dist/` on port 8787 when a build exists.
 
 | Command | Purpose |
 | --- | --- |
-| `npm run dev` | Vite dev server |
+| `npm run dev` | Start the compiler API and Vite together |
+| `npm run dev:web` | Start only the Vite dev server |
 | `npm run server` | Start the compiler API |
 | `npm run server:dev` | Start the API with file watching |
 | `npm run build` | Typecheck and build the frontend |

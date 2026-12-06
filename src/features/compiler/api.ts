@@ -6,6 +6,16 @@ export interface CompilerHealth {
   executionProvider: string;
 }
 
+export function apiUrl(path: string, baseOverride?: string): string {
+  const rawBase =
+    baseOverride ??
+    (import.meta as unknown as { env?: Record<string, string | undefined> }).env?.VITE_API_URL ??
+    '';
+  const base = rawBase.trim().replace(/\/+$/, '');
+  const normalized = path.startsWith('/') ? path : `/${path}`;
+  return base ? `${base}${normalized}` : normalized;
+}
+
 const RUN_STATUSES: FinishedRunStatus[] = [
   'Success',
   'Compile Error',
@@ -48,6 +58,13 @@ async function readError(response: Response): Promise<{ message: string; code: s
   } catch {
     // Fall through to the status-based message.
   }
+  if (response.status === 404) {
+    return {
+      message:
+        'The compiler backend API was not found (404). Make sure the Vercel /api functions or backend server are running, then press Retry.',
+      code: 'NETWORK_ERROR',
+    };
+  }
   if (response.status === 413) {
     return {
       message: 'That program is too large to run. Keep source under 50 KB.',
@@ -60,15 +77,15 @@ async function readError(response: Response): Promise<{ message: string; code: s
       code: 'REQUEST_FAILED',
     };
   }
-  if (response.status === 503) {
+  if (response.status === 502 || response.status === 503 || response.status === 504) {
     return {
-      message: 'Could not reach the compiler backend. Start it with "npm run server:dev" and try again.',
+      message: 'Could not reach the compiler backend. Make sure the backend is online and try again.',
       code: 'NETWORK_ERROR',
     };
   }
   if (response.status >= 500) {
     return {
-      message: 'The compiler service is having trouble. Make sure the backend is running ("npm run server:dev") and try again.',
+      message: 'The compiler service is having trouble. Make sure the backend is running and try again.',
       code: 'NETWORK_ERROR',
     };
   }
@@ -113,7 +130,7 @@ async function postJson(url: string, body: unknown, signal?: AbortSignal): Promi
   } catch (error) {
     if (error instanceof DOMException && error.name === 'AbortError') throw error;
     throw new CompilerApiError(
-      'Could not reach the compiler service. Start the backend with "npm run server:dev" and try again.',
+      'Could not reach the compiler service. Start the backend with "npm run dev" (or "npm run server:dev") and try again.',
       0,
       'NETWORK_ERROR',
     );
@@ -132,11 +149,11 @@ async function postJson(url: string, body: unknown, signal?: AbortSignal): Promi
 export async function getCompilerHealth(signal?: AbortSignal): Promise<CompilerHealth> {
   let response: Response;
   try {
-    response = await fetch('/api/health', { signal, cache: 'no-store' });
+    response = await fetch(apiUrl('/api/health'), { signal, cache: 'no-store' });
   } catch (error) {
     if (error instanceof DOMException && error.name === 'AbortError') throw error;
     throw new CompilerApiError(
-      'Could not reach the compiler backend. Start it with "npm run server:dev".',
+      'Could not reach the compiler backend. Make sure the backend is running and click Retry.',
       0,
       'NETWORK_ERROR',
     );
@@ -158,6 +175,9 @@ export async function getCompilerHealth(signal?: AbortSignal): Promise<CompilerH
     throw new CompilerApiError('The compiler backend returned an unexpected response.', 502, 'BAD_RESPONSE');
   }
   const value = data as Record<string, unknown>;
+  if (value.ok === false) {
+    throw new CompilerApiError('The compiler backend reported an unhealthy status.', 503, 'HEALTH_FAILED');
+  }
   return {
     aiConfigured: Boolean(value.aiConfigured),
     executionProvider:
@@ -169,7 +189,7 @@ export async function runCode(
   payload: { language: string; source: string; stdin: string },
   signal?: AbortSignal,
 ): Promise<RunResult> {
-  const response = await postJson('/api/run', payload, signal);
+  const response = await postJson(apiUrl('/api/run'), payload, signal);
   let data: unknown;
   try {
     data = await response.json();
@@ -183,7 +203,7 @@ export async function requestAiReview(
   payload: AiDebugRequest,
   signal?: AbortSignal,
 ): Promise<AiReview> {
-  const response = await postJson('/api/ai-debug', payload, signal);
+  const response = await postJson(apiUrl('/api/ai-debug'), payload, signal);
   let data: unknown;
   try {
     data = await response.json();

@@ -18,7 +18,7 @@ const distDir = path.resolve(__dirname, '..', 'dist');
 export const app = express();
 
 app.disable('x-powered-by');
-app.set('trust proxy', process.env.TRUST_PROXY === '1' ? 1 : false);
+app.set('trust proxy', process.env.TRUST_PROXY === '1' || Boolean(process.env.VERCEL) ? 1 : false);
 
 app.use((req, res, next) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
@@ -60,12 +60,20 @@ app.use((req, res, next) => {
   next();
 });
 
+app.use((req, _res, next) => {
+  // Vercel's Node runtime may pre-parse JSON before handing off to Express.
+  if (req.readableEnded && req.body && typeof req.body === 'object' && !Buffer.isBuffer(req.body)) {
+    req._body = true;
+  }
+  next();
+});
 app.use(express.json({ limit: '80kb' }));
 
 app.get('/api/health', (_req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   res.json({
     ok: true,
+    status: 'ok',
     executionProvider: config.executionProvider,
     aiConfigured: Boolean(config.gemini.apiKey),
     supportedLanguages,
@@ -357,8 +365,8 @@ app.post('/api/language-request', contactLimiter, async (req, res, next) => {
   }
 });
 
-// Serve the production build from the same server when it exists.
-if (fs.existsSync(distDir)) {
+// Serve the production build from the same server when it exists outside Vercel.
+if (!process.env.VERCEL && fs.existsSync(distDir)) {
   app.use(express.static(distDir, { index: false, maxAge: '1h' }));
   app.use((req, res, next) => {
     if (req.method !== 'GET' || req.path.startsWith('/api/')) {

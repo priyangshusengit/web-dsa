@@ -6,6 +6,7 @@ import {
   SpotlightCard,
 } from '../components/motion/ObsidianPrimitives';
 import { LANGUAGES } from '../data/languages';
+import { apiUrl } from '../features/compiler/api';
 
 const CONTACT_EMAIL = 'senupriyangshu@gmail.com';
 const CONTACT_COOLDOWN_MS = 30_000;
@@ -165,7 +166,7 @@ export function ContactPage() {
           }),
         });
       } else {
-        response = await fetch('/api/contact', {
+        response = await fetch(apiUrl('/api/contact'), {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload),

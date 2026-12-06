@@ -62,7 +62,7 @@ export function validateRunRequest(body) {
     throw new AppError('The run request is missing a JSON body.', { code: 'INVALID_BODY' });
   }
   const language = requireLanguage(body.language);
-  const source = requireSource(body.source);
+  const source = requireSource(body.source ?? body.code);
   const stdin = optionalText(body.stdin, config.limits.maxStdinBytes, 'Standard input');
   return { language, source, stdin };
 }
@@ -72,7 +72,7 @@ export function validateAiRequest(body) {
     throw new AppError('The AI request is missing a JSON body.', { code: 'INVALID_BODY' });
   }
   const language = requireLanguage(body.language);
-  const source = requireSource(body.source);
+  const source = requireSource(body.source ?? body.code);
   const stdin = optionalText(body.stdin, config.limits.maxStdinBytes, 'Standard input');
   const errorText = optionalText(body.error, config.limits.maxErrorBytes, 'Error output');
   const stdout = optionalText(body.stdout, config.limits.maxErrorBytes, 'Program output');

@@ -19,7 +19,7 @@ export default defineConfig(({ mode }) => {
             JSON.stringify({
               error: {
                 code: 'BACKEND_OFFLINE',
-                message: 'Could not reach the compiler backend. Start it with "npm run server:dev" and try again.',
+                message: 'Could not reach the compiler backend. Start it with "npm run dev" (or "npm run server:dev") and try again.',
               },
             }),
           );

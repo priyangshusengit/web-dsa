@@ -14,11 +14,18 @@ const judge0BaseUrl =
   process.env.JUDGE0_BASE_URL ||
   (judge0ApiKey ? 'https://judge0-ce.p.rapidapi.com' : 'https://ce.judge0.com');
 
+const defaultExecutionProvider = process.env.PISTON_BASE_URL ? 'piston' : 'godbolt';
+const defaultAllowedOrigins = [
+  'https://web-dsa-khaki.vercel.app',
+  ...(process.env.VERCEL_URL ? [`https://${process.env.VERCEL_URL}`] : []),
+  ...(process.env.VERCEL_BRANCH_URL ? [`https://${process.env.VERCEL_BRANCH_URL}`] : []),
+];
+
 export const config = {
   port: numberEnv('PORT', 8787),
   nodeEnv: process.env.NODE_ENV || 'development',
 
-  executionProvider: (process.env.EXECUTION_PROVIDER || 'piston').toLowerCase(),
+  executionProvider: (process.env.EXECUTION_PROVIDER || defaultExecutionProvider).toLowerCase(),
 
   piston: {
     // The public Piston API became whitelist-only in Feb 2026, so the default
@@ -58,10 +65,15 @@ export const config = {
     aiRateMax: numberEnv('AI_RATE_LIMIT_MAX', 10),
   },
 
-  allowedOrigins: (process.env.ALLOWED_ORIGINS || '')
-    .split(',')
-    .map((value) => value.trim())
-    .filter(Boolean),
+  allowedOrigins: Array.from(
+    new Set([
+      ...defaultAllowedOrigins,
+      ...(process.env.ALLOWED_ORIGINS || '')
+        .split(',')
+        .map((value) => value.trim())
+        .filter(Boolean),
+    ]),
+  ),
 };
 
 /**
