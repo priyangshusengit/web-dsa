@@ -131,47 +131,12 @@ export function ContactPage() {
       website: values.website,
     };
 
-    const metaEnv = (import.meta as unknown as { env?: Record<string, string | undefined> }).env;
-    const formspreeEndpoint = metaEnv?.VITE_FORMSPREE_ENDPOINT?.trim();
-    const web3formsKey = metaEnv?.VITE_WEB3FORMS_ACCESS_KEY?.trim();
-
     try {
-      let response: Response;
-      if (formspreeEndpoint) {
-        response = await fetch(formspreeEndpoint, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-          body: JSON.stringify({
-            name: payload.name,
-            email: payload.email,
-            topic: payload.topic,
-            language: payload.language,
-            message: payload.message,
-            _replyto: payload.email,
-            _subject: 'New message from CodeLearn Contact Form',
-          }),
-        });
-      } else if (web3formsKey) {
-        response = await fetch('https://api.web3forms.com/submit', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-          body: JSON.stringify({
-            access_key: web3formsKey,
-            to: CONTACT_EMAIL,
-            subject: 'New message from CodeLearn Contact Form',
-            from_name: payload.name,
-            replyto: payload.email,
-            email: payload.email,
-            message: `Topic: ${payload.topic}\nLanguage: ${payload.language || '(not specified)'}\n\n${payload.message}`,
-          }),
-        });
-      } else {
-        response = await fetch(apiUrl('/api/contact'), {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload),
-        });
-      }
+      const response = await fetch(apiUrl('/api/contact'), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
 
       if (!response.ok) {
         const body = await response.json().catch(() => null);

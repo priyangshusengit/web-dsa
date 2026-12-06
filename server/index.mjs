@@ -165,6 +165,18 @@ app.post('/api/contact', contactLimiter, async (req, res, next) => {
         code: 'INVALID_EMAIL',
       });
     }
+    if (topic.length > 120) {
+      throw new AppError('Please choose a shorter topic.', {
+        status: 400,
+        code: 'INVALID_TOPIC',
+      });
+    }
+    if (language.length > 60) {
+      throw new AppError('Please choose a shorter language name.', {
+        status: 400,
+        code: 'INVALID_LANGUAGE',
+      });
+    }
     if (message.length < 10 || message.length > 5000) {
       throw new AppError('Message must be between 10 and 5000 characters.', {
         status: 400,
@@ -172,8 +184,15 @@ app.post('/api/contact', contactLimiter, async (req, res, next) => {
       });
     }
 
-    const { recipient, gmailUser, gmailAppPassword, web3formsKey, formspreeEndpoint } =
-      config.contact;
+    const {
+      recipient,
+      from: fromAddress,
+      resendApiKey,
+      gmailUser,
+      gmailAppPassword,
+      web3formsKey,
+      formspreeEndpoint,
+    } = config.contact;
     const subject = 'New message from CodeLearn Contact Form';
     const plainText = [
       `Name: ${name}`,
@@ -184,8 +203,63 @@ app.post('/api/contact', contactLimiter, async (req, res, next) => {
       'Message:',
       message,
     ].join('\n');
+    const html = `
+      <div style="font-family:sans-serif;line-height:1.6;color:#111">
+        <h2>${subject}</h2>
+        <p><strong>Name:</strong> ${escapeHtml(name)}</p>
+        <p><strong>Email:</strong> ${escapeHtml(email)}</p>
+        <p><strong>Topic:</strong> ${escapeHtml(topic || 'General question')}</p>
+        <p><strong>Language:</strong> ${escapeHtml(language || '(not specified)')}</p>
+        <hr />
+        <p style="white-space:pre-wrap">${escapeHtml(message)}</p>
+      </div>
+    `;
 
     res.setHeader('Cache-Control', 'no-store');
+
+    if (resendApiKey) {
+      let upstream;
+      try {
+        upstream = await fetch('https://api.resend.com/emails', {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${resendApiKey}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            from: fromAddress,
+            to: [recipient],
+            reply_to: email,
+            subject,
+            text: plainText,
+            html,
+          }),
+          signal: AbortSignal.timeout(15000),
+        });
+      } catch (error) {
+        console.error('[contact] Resend request failed:', error?.message || error);
+        throw new AppError(
+          'We could not send your message right now. Please use the email link below or try again in a moment.',
+          { status: 502, code: 'DELIVERY_FAILED' },
+        );
+      }
+
+      const data = await upstream.json().catch(() => null);
+      if (!upstream.ok) {
+        console.error(
+          '[contact] Resend rejected the message:',
+          upstream.status,
+          data?.message || data?.error?.message || 'unknown error',
+        );
+        throw new AppError(
+          'We could not send your message right now. Please use the email link below or try again in a moment.',
+          { status: 502, code: 'DELIVERY_FAILED' },
+        );
+      }
+
+      res.json({ ok: true, delivered: true, provider: 'resend', id: data?.id });
+      return;
+    }
 
     if (gmailUser && gmailAppPassword) {
       const transporter = nodemailer.createTransport({
@@ -198,19 +272,9 @@ app.post('/api/contact', contactLimiter, async (req, res, next) => {
         replyTo: email,
         subject,
         text: plainText,
-        html: `
-          <div style="font-family:sans-serif;line-height:1.6;color:#111">
-            <h2>${subject}</h2>
-            <p><strong>Name:</strong> ${escapeHtml(name)}</p>
-            <p><strong>Email:</strong> ${escapeHtml(email)}</p>
-            <p><strong>Topic:</strong> ${escapeHtml(topic || 'General question')}</p>
-            <p><strong>Language:</strong> ${escapeHtml(language || '(not specified)')}</p>
-            <hr />
-            <p style="white-space:pre-wrap">${escapeHtml(message)}</p>
-          </div>
-        `,
+        html,
       });
-      res.json({ ok: true, delivered: true });
+      res.json({ ok: true, delivered: true, provider: 'gmail' });
       return;
     }
 
@@ -264,7 +328,7 @@ app.post('/api/contact', contactLimiter, async (req, res, next) => {
     }
 
     throw new AppError(
-      `Email delivery is not configured yet. Please email ${recipient} directly.`,
+      `Email delivery is not configured yet. Add RESEND_API_KEY to the server environment, or email ${recipient} directly.`,
       { status: 503, code: 'EMAIL_NOT_CONFIGURED' },
     );
   } catch (error) {

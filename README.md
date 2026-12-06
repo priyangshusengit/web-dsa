@@ -175,6 +175,33 @@ The backend serves `dist/` on port 8787 when a build exists.
 | `AI_RATE_LIMIT_MAX` | `10` | AI reviews per window per IP |
 | `ALLOWED_ORIGINS` | localhost dev ports | Comma-separated extra origins |
 | `TRUST_PROXY` | `0` | Set to `1` behind a trusted proxy |
+| `RESEND_API_KEY` | empty | Resend API key for the contact form |
+| `CONTACT_TO_EMAIL` | `senupriyangshu@gmail.com` | Where contact submissions are delivered |
+| `CONTACT_FROM_EMAIL` | `CodeLearn <onboarding@resend.dev>` | Verified Resend sender |
+
+## Contact form email (Resend)
+
+The contact form posts to `/api/contact`, which validates the fields, rejects
+honeypot spam, applies a per-IP rate limit, and sends the message through
+[Resend](https://resend.com). The visitor's email is set as `reply_to`, so you
+can reply to them directly from Gmail.
+
+1. Create a free Resend account and an API key at
+   <https://resend.com/api-keys>.
+2. Add the key to `.env` (local) or your host's environment variables:
+   ```ini
+   RESEND_API_KEY=re_xxxxxxxxx
+   CONTACT_TO_EMAIL=senupriyangshu@gmail.com
+   CONTACT_FROM_EMAIL=CodeLearn <onboarding@resend.dev>
+   ```
+3. `onboarding@resend.dev` works for testing and can only deliver to the email
+   address that owns the Resend account. For production, verify your domain in
+   Resend and change `CONTACT_FROM_EMAIL` to an address on that domain.
+4. Restart the server (`npm run dev`) and submit the form.
+
+`RESEND_API_KEY` is read only by the server and is never sent to the browser.
+If Resend is unavailable, the form shows an error and a pre-filled `mailto:`
+fallback to `CONTACT_TO_EMAIL`.
 
 ## Five verification programs
 

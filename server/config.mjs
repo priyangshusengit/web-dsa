@@ -47,7 +47,10 @@ export const config = {
   },
 
   contact: {
-    recipient: 'senupriyangshu@gmail.com',
+    recipient: process.env.CONTACT_TO_EMAIL || 'senupriyangshu@gmail.com',
+    from: process.env.CONTACT_FROM_EMAIL || 'CodeLearn <onboarding@resend.dev>',
+    resendApiKey: process.env.RESEND_API_KEY || '',
+    // Optional legacy fallbacks. Resend is the recommended provider.
     gmailUser: process.env.GMAIL_USER || '',
     gmailAppPassword: process.env.GMAIL_APP_PASSWORD || '',
     web3formsKey: process.env.WEB3FORMS_ACCESS_KEY || '',
