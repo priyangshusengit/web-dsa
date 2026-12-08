@@ -165,7 +165,7 @@ The backend serves `dist/` on port 8787 when a build exists.
 | `JUDGE0_HOST` | empty | RapidAPI host if used |
 | `GEMINI_API_KEY` | empty | Enables AI review |
 | `GEMINI_MODEL` | `gemini-2.5-flash` | Any supported Gemini model |
-| `MAX_SOURCE_BYTES` | `51200` | Source limit (50 KB) |
+| `MAX_SOURCE_BYTES` | `204800` | Source limit (200 KB) |
 | `MAX_STDIN_BYTES` | `10240` | Stdin limit (10 KB) |
 | `MAX_ERROR_BYTES` | `20480` | Error/stdout text sent to AI |
 | `RUN_TIMEOUT_MS` | `8000` | Sandbox time limit |

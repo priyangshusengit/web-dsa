@@ -55,6 +55,11 @@ import type {
 
 const DRAFTS_KEY = 'codelearn.compiler.drafts.v1';
 
+// Keep the editor drafts and the run guard in sync with the server limit.
+// 200 KB comfortably covers 1000+ lines of source.
+const MAX_SOURCE_BYTES = 200 * 1024;
+const MAX_SOURCE_CHARS = 200_000;
+
 function loadDrafts(): Record<string, string> {
   if (typeof window === 'undefined') return {};
   try {
@@ -65,7 +70,7 @@ function loadDrafts(): Record<string, string> {
     const drafts: Record<string, string> = {};
     for (const [key, value] of Object.entries(parsed)) {
       if (isCompilerLanguage(key) && typeof value === 'string') {
-        drafts[key] = value.slice(0, 60_000);
+        drafts[key] = value.slice(0, MAX_SOURCE_CHARS);
       }
     }
     return drafts;
@@ -109,7 +114,7 @@ export function CompilerPage() {
   const algorithmForQuery = requestedAlgorithm ? getAlgorithm(requestedAlgorithm) : undefined;
   const incomingState = location.state as { code?: unknown; language?: unknown } | null;
   const incomingCode =
-    typeof incomingState?.code === 'string' ? incomingState.code.slice(0, 60_000) : undefined;
+    typeof incomingState?.code === 'string' ? incomingState.code.slice(0, MAX_SOURCE_CHARS) : undefined;
   const incomingLanguage =
     typeof incomingState?.language === 'string' && isCompilerLanguage(incomingState.language)
       ? incomingState.language
@@ -380,10 +385,10 @@ export function CompilerPage() {
       return;
     }
 
-    if (new TextEncoder().encode(source).length > 50 * 1024) {
+    if (new TextEncoder().encode(source).length > MAX_SOURCE_BYTES) {
       setStatus('Idle');
       setRunError(
-        'This program is too large to run. Keep the source under 50 KB — try removing unused code or splitting it into smaller experiments.',
+        'This program is too large to run. Keep the source under 200 KB — try removing unused code or splitting it into smaller experiments.',
       );
       setTab('errors');
       return;
@@ -431,7 +436,7 @@ export function CompilerPage() {
         status: response.status,
         time: response.time,
         memory: response.memory,
-        source: codeAtRun.slice(0, 60_000),
+        source: codeAtRun.slice(0, MAX_SOURCE_CHARS),
         stdin: stdinAtRun.slice(0, 10_000),
         stdout: response.stdout.slice(0, 8_000),
       };

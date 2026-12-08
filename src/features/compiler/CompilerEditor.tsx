@@ -215,6 +215,7 @@ function CompilerEditorInner(
     >
       <CodeMirror
         value={value}
+        className="h-full"
         height="100%"
         theme="dark"
         extensions={extensions}

@@ -58,7 +58,7 @@ export const config = {
   },
 
   limits: {
-    maxSourceBytes: numberEnv('MAX_SOURCE_BYTES', 50 * 1024),
+    maxSourceBytes: numberEnv('MAX_SOURCE_BYTES', 200 * 1024),
     maxStdinBytes: numberEnv('MAX_STDIN_BYTES', 10 * 1024),
     maxErrorBytes: numberEnv('MAX_ERROR_BYTES', 20 * 1024),
     runTimeoutMs: numberEnv('RUN_TIMEOUT_MS', 8000),

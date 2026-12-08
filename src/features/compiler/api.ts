@@ -67,7 +67,7 @@ async function readError(response: Response): Promise<{ message: string; code: s
   }
   if (response.status === 413) {
     return {
-      message: 'That program is too large to run. Keep source under 50 KB.',
+      message: 'That program is too large to run. Keep source under 200 KB.',
       code: 'REQUEST_FAILED',
     };
   }

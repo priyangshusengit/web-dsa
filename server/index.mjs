@@ -67,7 +67,7 @@ app.use((req, _res, next) => {
   }
   next();
 });
-app.use(express.json({ limit: '80kb' }));
+app.use(express.json({ limit: '1mb' }));
 
 app.get('/api/health', (_req, res) => {
   res.setHeader('Cache-Control', 'no-store');
@@ -464,7 +464,7 @@ app.use((error, _req, res, _next) => {
     res.status(413).json({
       error: {
         code: 'BODY_TOO_LARGE',
-        message: 'The request body is too large. Keep source code under 50 KB.',
+        message: 'The request body is too large. Keep source code under 200 KB.',
       },
     });
     return;
