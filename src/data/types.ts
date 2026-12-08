@@ -38,7 +38,8 @@ export type CategoryId =
   | 'core-concepts'
   | 'big-o'
   | 'systems'
-  | 'fun-shareable';
+  | 'fun-shareable'
+  | 'experiments';
 
 export type Difficulty = 'Beginner' | 'Intermediate' | 'Advanced';
 
@@ -131,6 +132,12 @@ export interface Algorithm {
   title: string;
   category: CategoryId;
   difficulty: Difficulty;
+  /** Course outcome tag for university lab experiments (for example "CO1"). */
+  coTag?: string;
+  /** Exact stdin used by the sample run. */
+  sampleInput?: string;
+  /** Exact stdout produced by the sample run. */
+  expectedOutput?: string;
   status?: LessonStatus;
   hook?: string;
   summary: string;

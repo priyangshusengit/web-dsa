@@ -129,6 +129,11 @@ export function AlgorithmPage() {
                 >
                   {algorithm.difficulty}
                 </span>
+                {algorithm.coTag && (
+                  <span className="rounded-full border border-sky-400/30 bg-sky-400/10 px-2.5 py-1 font-mono text-[10px] font-bold text-sky-300">
+                    {algorithm.coTag}
+                  </span>
+                )}
                 <span className="inline-flex items-center gap-1 rounded-full border border-[#D4FF2B]/30 bg-[#D4FF2B]/10 px-2.5 py-1 font-mono text-[10px] font-bold text-[#D4FF2B]">
                   <Sparkles size={11} aria-hidden="true" /> Animated lesson
                 </span>
@@ -384,6 +389,38 @@ export function AlgorithmPage() {
                 </div>
               </article>
             </RevealBlock>
+
+            {algorithm.sampleInput !== undefined && algorithm.expectedOutput !== undefined && (
+              <RevealBlock delay={120}>
+                <article className="obsidian-spotlight rounded-3xl p-6 shadow-lg shadow-black/40">
+                  <h2 className="flex items-center gap-2 text-lg font-extrabold text-[#F5F7F5]">
+                    <Terminal size={18} className="text-[#D4FF2B]" aria-hidden="true" />
+                    Sample run
+                  </h2>
+                  <p className="mt-2 text-xs leading-relaxed text-[#9AA39A]">
+                    Put the input in the compiler&apos;s <strong className="text-[#F5F7F5]">Standard input (stdin)</strong> box, then press Run.
+                  </p>
+                  <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                    <div className="rounded-xl border border-white/[0.08] bg-[#060706]/80 p-3.5">
+                      <p className="font-mono text-[10px] font-bold uppercase tracking-wide text-[#687068]">
+                        Input (stdin)
+                      </p>
+                      <pre className="scrollbar-thin mt-2 max-h-56 overflow-auto whitespace-pre-wrap font-mono text-xs leading-6 text-[#F5F7F5]">
+                        {algorithm.sampleInput}
+                      </pre>
+                    </div>
+                    <div className="rounded-xl border border-[#D4FF2B]/20 bg-[#D4FF2B]/[0.04] p-3.5">
+                      <p className="font-mono text-[10px] font-bold uppercase tracking-wide text-[#D4FF2B]">
+                        Expected output (stdout)
+                      </p>
+                      <pre className="scrollbar-thin mt-2 max-h-56 overflow-auto whitespace-pre-wrap font-mono text-xs leading-6 text-[#F5F7F5]">
+                        {algorithm.expectedOutput}
+                      </pre>
+                    </div>
+                  </div>
+                </article>
+              </RevealBlock>
+            )}
           </div>
 
           <aside className="space-y-5">

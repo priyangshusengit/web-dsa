@@ -407,6 +407,43 @@ export function MemoryBoxesScene({ step }: { step: MemoryBoxStep }) {
 }
 
 export function TimelineGanttScene({ step }: { step: TimelineGanttStep }) {
+  if (step.lines) {
+    return (
+      <div className="space-y-3 py-2">
+        <div className="flex items-center justify-between font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-[#687068]">
+          <span>Execution trace</span>
+          <span>{step.lines.length} line{step.lines.length === 1 ? '' : 's'}</span>
+        </div>
+        <div className="scrollbar-thin max-h-64 space-y-1.5 overflow-auto pr-1">
+          {step.lines.length === 0 ? (
+            <div className="grid h-24 place-items-center rounded-xl border border-dashed border-white/15 font-mono text-xs font-semibold text-[#687068]">
+              Press Play to reveal the trace
+            </div>
+          ) : (
+            step.lines.map((line, index) => {
+              const active = index === step.visibleLine;
+              return (
+                <div
+                  key={`${index}-${line}`}
+                  className={`animate-fade-in flex items-start gap-2 rounded-lg border px-3 py-2 font-mono text-[12px] leading-relaxed transition-colors ${
+                    active
+                      ? 'border-[#D4FF2B]/40 bg-[#D4FF2B]/10 text-[#F5F7F5]'
+                      : 'border-white/[0.06] bg-white/[0.025] text-[#9AA39A]'
+                  }`}
+                >
+                  <span className={`shrink-0 text-[10px] font-bold ${active ? 'text-[#D4FF2B]' : 'text-[#687068]'}`}>
+                    {String(index + 1).padStart(2, '0')}
+                  </span>
+                  <span className="whitespace-pre">{line}</span>
+                </div>
+              );
+            })
+          )}
+        </div>
+      </div>
+    );
+  }
+
   const totalWidth = 9;
   return (
     <div className="space-y-4 py-4">

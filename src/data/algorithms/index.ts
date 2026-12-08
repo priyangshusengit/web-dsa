@@ -8,6 +8,7 @@ import { graphAlgorithms } from './graphs';
 import { priorityBatchPart1 } from './priorityBatch';
 import { priorityBatchPart2 } from './priorityBatchMore';
 import { comingSoonCatalog } from './comingSoonCatalog';
+import { experimentAlgorithms } from './experiments';
 
 const DEFAULT_QUIZ_BY_ID: Record<string, QuizQuestion[]> = {
   'bubble-sort': [
@@ -240,7 +241,9 @@ const DEDUPED_COMING_SOON = comingSoonCatalog.filter((item) => !READY_IDS.has(it
 
 export const READY_ALGORITHMS: Algorithm[] = RAW_READY;
 
-export const ALGORITHMS: Algorithm[] = [...RAW_READY, ...DEDUPED_COMING_SOON];
+export const EXPERIMENT_ALGORITHMS: Algorithm[] = experimentAlgorithms;
+
+export const ALGORITHMS: Algorithm[] = [...RAW_READY, ...DEDUPED_COMING_SOON, ...EXPERIMENT_ALGORITHMS];
 
 export const algorithmById = new Map<string, Algorithm>(
   ALGORITHMS.map((algorithm) => [algorithm.id, algorithm]),

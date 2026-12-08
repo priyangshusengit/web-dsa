@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import type { Algorithm } from '../../data/types';
+import { experimentTimelineSteps } from '../../lib/experimentSteps';
 import {
   bfsSteps,
   binarySearchSteps,
@@ -85,8 +86,12 @@ export function AlgorithmVisualizer({
 
   const sortSteps = useMemo(() => {
     if (kind !== 'bars') return [];
-    if (algorithm.id === 'selection-sort') return selectionSortSteps(data);
-    if (algorithm.id === 'insertion-sort') return insertionSortSteps(data);
+    if (algorithm.id === 'selection-sort' || algorithm.id === 'exp-9-selection-sort') {
+      return selectionSortSteps(data);
+    }
+    if (algorithm.id === 'insertion-sort' || algorithm.id === 'exp-9-insertion-sort') {
+      return insertionSortSteps(data);
+    }
     if (algorithm.id === 'merge-sort') return mergeSortSteps(data);
     if (algorithm.id === 'quick-sort') return quickSortSteps(data);
     return bubbleSortSteps(data);
@@ -116,7 +121,9 @@ export function AlgorithmVisualizer({
 
   const numberSteps = useMemo(() => {
     if (kind !== 'numbers') return null;
-    if (algorithm.id === 'sieve-of-eratosthenes') return { type: 'sieve' as const, steps: sieveSteps(n > 10 ? n : 30) };
+    if (algorithm.id === 'sieve-of-eratosthenes' || algorithm.id === 'exp-7-prime-series-function') {
+      return { type: 'sieve' as const, steps: sieveSteps(n > 10 ? n : 30) };
+    }
     return { type: 'gcd' as const, steps: gcdSteps(a, b) };
   }, [kind, algorithm.id, n, a, b]);
 
@@ -130,7 +137,15 @@ export function AlgorithmVisualizer({
   const hashSteps = useMemo(() => (kind === 'hash-table' ? hashBucketSteps() : []), [kind]);
   const bitSteps = useMemo(() => (kind === 'bit-rows' ? bitRowSteps(a, b) : []), [kind, a, b]);
   const memorySteps = useMemo(() => (kind === 'memory-boxes' ? passByValueRefSteps() : []), [kind]);
-  const timelineSteps = useMemo(() => (kind === 'timeline' ? timelineGanttSteps() : []), [kind]);
+  const timelineSteps = useMemo(
+    () =>
+      kind === 'timeline'
+        ? algorithm.category === 'experiments'
+          ? experimentTimelineSteps(algorithm)
+          : timelineGanttSteps()
+        : [],
+    [kind, algorithm],
+  );
   const raceSteps = useMemo(() => {
     if (kind !== 'race') return [];
     return algorithm.id === 'sorting-race' ? sortingRaceSteps(data) : bigORaceSteps(n > 6 ? n : 32);

@@ -42,6 +42,7 @@ export const CATEGORIES: Category[] = [
   { id: 'big-o', name: 'Big-O', description: 'Watch how time complexity scales side by side.' },
   { id: 'systems', name: 'Systems', description: 'Caches, rate limiters, schedulers, and load balancers.' },
   { id: 'fun-shareable', name: 'Fun & Shareable', description: 'Fractals, cellular automata, mazes, and game AI.' },
+  { id: 'experiments', name: 'Experiments', description: 'University WBUT (ES-CS-291) lab experiments with complete C solutions.' },
 ];
 
 export const languageById = new Map<LanguageId, Language>(

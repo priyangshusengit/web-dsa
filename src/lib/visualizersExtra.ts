@@ -761,6 +761,10 @@ export interface TimelineGanttStep {
   tick: number;
   tasks: Array<{ name: string; start: number; duration: number; color: string }>;
   description: string;
+  /** Optional plain-text execution trace used by the lab experiment lessons. */
+  lines?: string[];
+  /** Index of the line that should be highlighted in the trace. */
+  visibleLine?: number;
 }
 
 export function timelineGanttSteps(): TimelineGanttStep[] {
