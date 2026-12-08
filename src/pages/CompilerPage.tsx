@@ -143,7 +143,10 @@ export function CompilerPage() {
     }
     return drafts[initialLanguage] ?? getCompilerLanguage(initialLanguage).starter;
   });
-  const [stdin, setStdin] = useState('');
+  // Lessons that carry a sample run pre-fill stdin so pressing Run straight
+  // after "Open in Compiler" reproduces the documented output instead of
+  // hitting EOF and exiting with an error.
+  const [stdin, setStdin] = useState(() => algorithmForQuery?.sampleInput ?? '');
   const [status, setStatus] = useState<RunStatus>('Idle');
   const [result, setResult] = useState<RunResult | null>(null);
   const [runError, setRunError] = useState<string | null>(null);
@@ -201,6 +204,7 @@ export function CompilerPage() {
       setLanguageId(nextLanguage);
       setSource(implementation.code);
       setDrafts((current) => ({ ...current, [nextLanguage]: implementation.code }));
+      setStdin(algorithm.sampleInput ?? '');
       setStatus('Idle');
       setResult(null);
       setRunError(null);

@@ -398,7 +398,8 @@ export function AlgorithmPage() {
                     Sample run
                   </h2>
                   <p className="mt-2 text-xs leading-relaxed text-[#9AA39A]">
-                    Put the input in the compiler&apos;s <strong className="text-[#F5F7F5]">Standard input (stdin)</strong> box, then press Run.
+                    Choose <strong className="text-[#F5F7F5]">Open in Compiler</strong> and press Run — this input is
+                    filled into the <strong className="text-[#F5F7F5]">Standard input (stdin)</strong> box for you.
                   </p>
                   <div className="mt-4 grid gap-3 sm:grid-cols-2">
                     <div className="rounded-xl border border-white/[0.08] bg-[#060706]/80 p-3.5">
