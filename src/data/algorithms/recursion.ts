@@ -84,7 +84,7 @@ int fibonacci(int n) {
 }
 
 int main(void) {
-    printf("%d\n", fibonacci(6));
+    printf("%d\\n", fibonacci(6));
     return 0;
 }`,
         notes: [
@@ -231,7 +231,7 @@ long long factorial(int n) {
 }
 
 int main(void) {
-    printf("%lld\n", factorial(5));
+    printf("%lld\\n", factorial(5));
     return 0;
 }`,
         notes: [

@@ -113,6 +113,19 @@ export function combinedErrorText(
     .trim();
 }
 
+const CRASH_OUTPUT_PATTERN =
+  /\b(?:SIGSEGV|SIGABRT|SIGFPE|SIGILL|SIGBUS|SIGKILL|SIGTRAP|segmentation fault|core dumped|addresssanitizer|stack smashing detected|runtime error:|panic:)\b/i;
+
+/** True when sandbox output looks like a process crash rather than an exit(). */
+export function isCrashOutput(text: string | null | undefined): boolean {
+  return typeof text === 'string' && CRASH_OUTPUT_PATTERN.test(text);
+}
+
+/** POSIX-style shell exit codes (negative or 128+) usually mean a signal. */
+export function isSignalExitCode(exitCode: number | null | undefined): boolean {
+  return typeof exitCode === 'number' && Number.isFinite(exitCode) && (exitCode < 0 || exitCode >= 128);
+}
+
 export function formatSeconds(value: number | null): string {
   if (value === null || !Number.isFinite(value)) return '—';
   if (value < 1) return `${Math.round(value * 1000)} ms`;

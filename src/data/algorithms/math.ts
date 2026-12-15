@@ -83,7 +83,7 @@ int gcd(int a, int b) {
 }
 
 int main(void) {
-    printf("%d\n", gcd(48, 18));
+    printf("%d\\n", gcd(48, 18));
     return 0;
 }`,
         notes: [

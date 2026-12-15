@@ -39,8 +39,10 @@ import {
   COMPILER_LANGUAGES,
   DEFAULT_COMPILER_LANGUAGE,
   detectAlgorithmId,
+  detectLanguageMismatch,
   getCompilerLanguage,
   isCompilerLanguage,
+  sourceReadsInput,
 } from '../features/compiler/languages';
 import { OutputConsole } from '../features/compiler/OutputConsole';
 import type {
@@ -248,6 +250,16 @@ export function CompilerPage() {
     return id ? getAlgorithm(id) : undefined;
   }, [source]);
 
+  const languageMismatch = useMemo(
+    () => detectLanguageMismatch(languageId, source),
+    [languageId, source],
+  );
+
+  const showStdinHint = useMemo(
+    () => sourceReadsInput(source) && !stdin.trim(),
+    [source, stdin],
+  );
+
   const errorLines = useMemo(
     () => errorLocations.map((location) => location.line),
     [errorLocations],
@@ -298,6 +310,15 @@ export function CompilerPage() {
     setExpectedOutput('');
   };
 
+  const handleSwitchToDetectedLanguage = (next: CompilerLanguageId) => {
+    if (next === languageId || isRunning) return;
+    // Keep the current source when accepting the mismatch suggestion.
+    setDrafts((current) => ({ ...current, [languageId]: source, [next]: source }));
+    setLanguageId(next);
+    resetRunState();
+    setExpectedOutput('');
+  };
+
   const handleClear = () => {
     setSource('');
     setDrafts((current) => ({ ...current, [languageId]: '' }));
@@ -323,6 +344,7 @@ export function CompilerPage() {
     runResult: RunResult | null = result,
     code: string = source,
     switchTab = true,
+    languageForReview: CompilerLanguageId = languageId,
   ) {
     if (aiLoadingRef.current) return;
     if (!aiConfigured) {
@@ -348,7 +370,7 @@ export function CompilerPage() {
     try {
       const review = await requestAiReview(
         {
-          language: languageId,
+          language: languageForReview,
           source: code,
           stdin,
           error: runResult ? combinedErrorText(runResult) : runError ?? '',
@@ -449,7 +471,7 @@ export function CompilerPage() {
         setErrorLocations(parseErrorLocations(raw, codeAtRun));
         setTab('errors');
         if (aiConfigured) {
-          void requestReview('debug', response, codeAtRun, false);
+          void requestReview('debug', response, codeAtRun, false, languageAtRun);
         }
       }
     } catch (error) {
@@ -759,6 +781,29 @@ export function CompilerPage() {
             <span>Your code is sent to a remote sandbox, never executed here.</span>
           </p>
 
+          {languageMismatch && (
+            <div
+              role="alert"
+              className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-400/30 bg-amber-400/10 px-3 py-2 text-xs text-amber-200"
+            >
+              <div className="flex items-start gap-2">
+                <AlertTriangle size={14} className="mt-0.5 shrink-0 text-amber-300" aria-hidden="true" />
+                <span>
+                  This looks like {getCompilerLanguage(languageMismatch).name} code, but{' '}
+                  {getCompilerLanguage(languageId).name} is selected.
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => handleSwitchToDetectedLanguage(languageMismatch)}
+                disabled={isRunning}
+                className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-amber-300/40 bg-amber-400/20 px-2.5 py-1 font-mono text-[10px] font-bold text-amber-100 transition hover:border-amber-200/60 hover:bg-amber-400/30 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                Switch to {getCompilerLanguage(languageMismatch).name}
+              </button>
+            </div>
+          )}
+
           {runError && (
             <div
               role="alert"
@@ -855,6 +900,15 @@ export function CompilerPage() {
                 placeholder="Input passed to your program, exactly as if typed in a terminal.&#10;Example: 5&#10;10 20 30"
                 className="mt-1.5 w-full resize-y rounded-xl border border-white/[0.08] bg-[#060706]/80 px-3 py-2 font-mono text-xs leading-relaxed text-[#F5F7F5] placeholder:text-[#687068] outline-none transition focus:border-[#D4FF2B]/50 focus:ring-2 focus:ring-[#D4FF2B]/20"
               />
+              {showStdinHint && (
+                <p
+                  role="status"
+                  className="mt-2 flex items-center gap-1.5 rounded-lg border border-amber-400/25 bg-amber-400/10 px-2.5 py-1.5 text-[11px] text-amber-200"
+                >
+                  <AlertTriangle size={12} className="shrink-0 text-amber-300" aria-hidden="true" />
+                  Your program reads input, but STDIN is empty.
+                </p>
+              )}
             </div>
 
             <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#D4FF2B]/25 bg-[#D4FF2B]/[0.06] px-3 py-2">

@@ -96,7 +96,7 @@ print(is_valid("{[()]}"))`,
 bool is_valid(const char *s) {
     char stack[256];
     int top = -1;
-    for (int i = 0; s[i] != '\0'; i++) {
+    for (int i = 0; s[i] != 0; i++) {
         char c = s[i];
         if (c == '(' || c == '[' || c == '{') {
             stack[++top] = c;
@@ -112,7 +112,7 @@ bool is_valid(const char *s) {
 }
 
 int main(void) {
-    printf("%s\n", is_valid("{[()]}") ? "true" : "false");
+    printf("%s\\n", is_valid("{[()]}") ? "true" : "false");
     return 0;
 }`,
         notes: [

@@ -447,7 +447,7 @@ end procedure`,
       },
       {
         title: 'Use a wider loop guard',
-        detail: 'The (long long)i * i expression prevents overflow when i becomes large.',
+        detail: 'Both n and i use long long, so i * i cannot overflow while testing divisors.',
       },
     ],
     visualizer: {
@@ -463,19 +463,25 @@ Print "29 is a prime number."`,
     code: String.raw`#include <stdio.h>
 
 int main(void) {
-    int n, i;
+    long long n, i;
     int is_prime = 1;
+    int scanned;
 
-    if (scanf("%d", &n) != 1) {
+    scanned = scanf("%lld", &n);
+    if (scanned == EOF) {
+        printf("No input provided. Enter a number in STDIN.\n");
+        return 0;
+    }
+    if (scanned != 1) {
         printf("Invalid input.\n");
-        return 1;
+        return 0;
     }
     if (n < 2) {
-        printf("%d is not a prime number.\n", n);
+        printf("%lld is not a prime number.\n", n);
         return 0;
     }
 
-    for (i = 2; (long long)i * i <= n; i++) {
+    for (i = 2; i * i <= n; i++) {
         if (n % i == 0) {
             is_prime = 0;
             break;
@@ -483,9 +489,9 @@ int main(void) {
     }
 
     if (is_prime) {
-        printf("%d is a prime number.\n", n);
+        printf("%lld is a prime number.\n", n);
     } else {
-        printf("%d is not a prime number.\n", n);
+        printf("%lld is not a prime number.\n", n);
     }
     return 0;
 }`,

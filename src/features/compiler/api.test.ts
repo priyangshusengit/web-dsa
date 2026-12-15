@@ -51,4 +51,59 @@ describe('compiler api client', () => {
     expect((caught as CompilerApiError).code).toBe('NETWORK_ERROR');
     expect((caught as CompilerApiError).message).toContain('404');
   });
+
+  it('sends the selected language id to /api/run', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          status: 'Success',
+          stdout: '29 is a prime number.\n',
+          stderr: '',
+          compile_output: '',
+          exit_code: 0,
+          time: 0.02,
+          memory: null,
+        }),
+        { status: 200, headers: { 'content-type': 'application/json' } },
+      ),
+    );
+    vi.stubGlobal('fetch', fetchMock);
+
+    await runCode({ language: 'c', source: 'int main(void) { return 0; }', stdin: '29' });
+
+    expect(fetchMock).toHaveBeenCalledWith(
+      '/api/run',
+      expect.objectContaining({
+        method: 'POST',
+        body: JSON.stringify({
+          language: 'c',
+          source: 'int main(void) { return 0; }',
+          stdin: '29',
+        }),
+      }),
+    );
+  });
+
+  it('preserves the exit code for a Runtime Error with empty stderr', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          status: 'Runtime Error',
+          stdout: 'Invalid input.\n',
+          stderr: '',
+          compile_output: '',
+          exit_code: 1,
+          time: 0.02,
+          memory: null,
+        }),
+        { status: 200, headers: { 'content-type': 'application/json' } },
+      ),
+    );
+    vi.stubGlobal('fetch', fetchMock);
+
+    const result = await runCode({ language: 'c', source: 'int main(void) { return 1; }', stdin: '' });
+    expect(result.status).toBe('Runtime Error');
+    expect(result.exit_code).toBe(1);
+    expect(result.stderr).toBe('');
+  });
 });

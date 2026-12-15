@@ -79,7 +79,9 @@ export const priorityBatchPart1: Algorithm[] = [
             res.append(left[i]); i += 1
         else:
             res.append(right[j]); j += 1
-    return res + left[i:] + right[j:]`,
+    return res + left[i:] + right[j:]
+
+print(merge_sort([8, 3, 5, 1, 9, 2, 7]))`,
         notes: [
           { line: 2, text: 'Base case: arrays of 0 or 1 element are already sorted.' },
           { line: 9, text: 'Picking left when equal preserves stability.' },
@@ -97,7 +99,9 @@ export const priorityBatchPart1: Algorithm[] = [
     out.push(left[i] <= right[j] ? left[i++] : right[j++]);
   }
   return out.concat(left.slice(i), right.slice(j));
-}`,
+}
+
+console.log(mergeSort([8, 3, 5, 1, 9, 2, 7]));`,
       },
       typescript: {
         code: `function mergeSort(arr: number[]): number[] {
@@ -111,10 +115,15 @@ export const priorityBatchPart1: Algorithm[] = [
     out.push(left[i] <= right[j] ? left[i++] : right[j++]);
   }
   return [...out, ...left.slice(i), ...right.slice(j)];
-}`,
+}
+
+console.log(mergeSort([8, 3, 5, 1, 9, 2, 7]));`,
       },
       java: {
-        code: `void mergeSort(int[] a, int l, int r) {
+        code: `import java.util.Arrays;
+
+public class MergeSort {
+  static void mergeSort(int[] a, int l, int r) {
   if (l >= r) return;
   int m = l + (r - l) / 2;
   mergeSort(a, l, m);
@@ -125,10 +134,22 @@ export const priorityBatchPart1: Algorithm[] = [
   while (i <= m) tmp[k++] = a[i++];
   while (j <= r) tmp[k++] = a[j++];
   System.arraycopy(tmp, 0, a, l, tmp.length);
+  }
+
+  public static void main(String[] args) {
+    int[] values = {8, 3, 5, 1, 9, 2, 7};
+    mergeSort(values, 0, values.length - 1);
+    System.out.println(Arrays.toString(values));
+  }
 }`,
       },
       cpp: {
-        code: `void mergeSort(vector<int>& a, int l, int r) {
+        code: `#include <iostream>
+#include <vector>
+#include <algorithm>
+using namespace std;
+
+void mergeSort(vector<int>& a, int l, int r) {
   if (l >= r) return;
   int m = l + (r - l) / 2;
   mergeSort(a, l, m);
@@ -139,10 +160,22 @@ export const priorityBatchPart1: Algorithm[] = [
   while (i <= m) tmp.push_back(a[i++]);
   while (j <= r) tmp.push_back(a[j++]);
   copy(tmp.begin(), tmp.end(), a.begin() + l);
+}
+
+int main() {
+  vector<int> values = {8, 3, 5, 1, 9, 2, 7};
+  mergeSort(values, 0, (int)values.size() - 1);
+  for (int value : values) cout << value << " ";
+  cout << endl;
+  return 0;
 }`,
       },
       go: {
-        code: `func mergeSort(a []int) []int {
+        code: `package main
+
+import "fmt"
+
+func mergeSort(a []int) []int {
   if len(a) <= 1 { return a }
   m := len(a) / 2
   l, r := mergeSort(a[:m]), mergeSort(a[m:])
@@ -152,10 +185,16 @@ export const priorityBatchPart1: Algorithm[] = [
     if l[i] <= r[j] { out = append(out, l[i]); i++ } else { out = append(out, r[j]); j++ }
   }
   return append(append(out, l[i:]...), r[j:]...)
+}
+
+func main() {
+  fmt.Println(mergeSort([]int{8, 3, 5, 1, 9, 2, 7}))
 }`,
       },
       c: {
-        code: `void merge(int a[], int l, int m, int r) {
+        code: `#include <stdio.h>
+
+void merge(int a[], int l, int m, int r) {
   int n1 = m - l + 1, n2 = r - m;
   int L[n1], R[n2];
   for (int i = 0; i < n1; i++) L[i] = a[l + i];
@@ -164,6 +203,23 @@ export const priorityBatchPart1: Algorithm[] = [
   while (i < n1 && j < n2) a[k++] = (L[i] <= R[j]) ? L[i++] : R[j++];
   while (i < n1) a[k++] = L[i++];
   while (j < n2) a[k++] = R[j++];
+}
+
+void mergeSort(int a[], int l, int r) {
+  if (l >= r) return;
+  int m = l + (r - l) / 2;
+  mergeSort(a, l, m);
+  mergeSort(a, m + 1, r);
+  merge(a, l, m, r);
+}
+
+int main(void) {
+  int a[] = {8, 3, 5, 1, 9, 2, 7};
+  int n = 7;
+  mergeSort(a, 0, n - 1);
+  for (int i = 0; i < n; i++) printf("%d ", a[i]);
+  printf("\\n");
+  return 0;
 }`,
       },
     },
@@ -243,7 +299,11 @@ export const priorityBatchPart1: Algorithm[] = [
             i += 1
     a[i], a[hi] = a[hi], a[i]
     quick_sort(a, lo, i - 1)
-    quick_sort(a, i + 1, hi)`,
+    quick_sort(a, i + 1, hi)
+
+values = [7, 2, 9, 1, 5, 8, 4]
+quick_sort(values)
+print(values)`,
       },
       javascript: {
         code: `function quickSort(a, lo = 0, hi = a.length - 1) {
@@ -257,7 +317,9 @@ export const priorityBatchPart1: Algorithm[] = [
   quickSort(a, lo, i - 1);
   quickSort(a, i + 1, hi);
   return a;
-}`,
+}
+
+console.log(quickSort([7, 2, 9, 1, 5, 8, 4]));`,
       },
       typescript: {
         code: `function quickSort(a: number[], lo = 0, hi = a.length - 1): number[] {
@@ -271,10 +333,15 @@ export const priorityBatchPart1: Algorithm[] = [
   quickSort(a, lo, i - 1);
   quickSort(a, i + 1, hi);
   return a;
-}`,
+}
+
+console.log(quickSort([7, 2, 9, 1, 5, 8, 4]));`,
       },
       java: {
-        code: `void quickSort(int[] a, int lo, int hi) {
+        code: `import java.util.Arrays;
+
+public class QuickSort {
+  static void quickSort(int[] a, int lo, int hi) {
   if (lo >= hi) return;
   int pivot = a[hi], i = lo;
   for (int j = lo; j < hi; j++) {
@@ -283,10 +350,22 @@ export const priorityBatchPart1: Algorithm[] = [
   int t = a[i]; a[i] = a[hi]; a[hi] = t;
   quickSort(a, lo, i - 1);
   quickSort(a, i + 1, hi);
+  }
+
+  public static void main(String[] args) {
+    int[] values = {7, 2, 9, 1, 5, 8, 4};
+    quickSort(values, 0, values.length - 1);
+    System.out.println(Arrays.toString(values));
+  }
 }`,
       },
       cpp: {
-        code: `void quickSort(vector<int>& a, int lo, int hi) {
+        code: `#include <iostream>
+#include <vector>
+#include <algorithm>
+using namespace std;
+
+void quickSort(vector<int>& a, int lo, int hi) {
   if (lo >= hi) return;
   int pivot = a[hi], i = lo;
   for (int j = lo; j < hi; j++) {
@@ -295,10 +374,22 @@ export const priorityBatchPart1: Algorithm[] = [
   swap(a[i], a[hi]);
   quickSort(a, lo, i - 1);
   quickSort(a, i + 1, hi);
+}
+
+int main() {
+  vector<int> values = {7, 2, 9, 1, 5, 8, 4};
+  quickSort(values, 0, (int)values.size() - 1);
+  for (int value : values) cout << value << " ";
+  cout << endl;
+  return 0;
 }`,
       },
       go: {
-        code: `func quickSort(a []int, lo, hi int) {
+        code: `package main
+
+import "fmt"
+
+func quickSort(a []int, lo, hi int) {
   if lo >= hi { return }
   pivot, i := a[hi], lo
   for j := lo; j < hi; j++ {
@@ -307,10 +398,18 @@ export const priorityBatchPart1: Algorithm[] = [
   a[i], a[hi] = a[hi], a[i]
   quickSort(a, lo, i - 1)
   quickSort(a, i + 1, hi)
+}
+
+func main() {
+  values := []int{7, 2, 9, 1, 5, 8, 4}
+  quickSort(values, 0, len(values)-1)
+  fmt.Println(values)
 }`,
       },
       c: {
-        code: `void quick_sort(int a[], int lo, int hi) {
+        code: `#include <stdio.h>
+
+void quick_sort(int a[], int lo, int hi) {
   if (lo >= hi) return;
   int pivot = a[hi], i = lo;
   for (int j = lo; j < hi; j++) {
@@ -319,6 +418,15 @@ export const priorityBatchPart1: Algorithm[] = [
   int t = a[i]; a[i] = a[hi]; a[hi] = t;
   quick_sort(a, lo, i - 1);
   quick_sort(a, i + 1, hi);
+}
+
+int main(void) {
+  int a[] = {7, 2, 9, 1, 5, 8, 4};
+  int n = 7;
+  quick_sort(a, 0, n - 1);
+  for (int i = 0; i < n; i++) printf("%d ", a[i]);
+  printf("\\n");
+  return 0;
 }`,
       },
     },
@@ -399,7 +507,14 @@ def bfs_grid(grid, start, goal):
             nr, nc = r + dr, c + dc
             if 0 <= nr < R and 0 <= nc < C and grid[nr][nc] == 0 and (nr, nc) not in seen:
                 seen.add((nr, nc)); q.append((nr, nc, d + 1))
-    return -1`,
+    return -1
+
+grid = [
+    [0, 0, 1, 0],
+    [1, 0, 1, 0],
+    [0, 0, 0, 0],
+]
+print(bfs_grid(grid, (0, 0), (2, 3)))`,
       },
       javascript: {
         code: `function bfsGrid(grid, start, goal) {
@@ -417,7 +532,10 @@ def bfs_grid(grid, start, goal):
     }
   }
   return -1;
-}`,
+}
+
+const grid = [[0, 0, 1, 0], [1, 0, 1, 0], [0, 0, 0, 0]];
+console.log(bfsGrid(grid, [0, 0], [2, 3]));`,
       },
       typescript: {
         code: `function bfsGrid(grid: number[][], start: [number, number], goal: [number, number]): number {
@@ -435,30 +553,54 @@ def bfs_grid(grid, start, goal):
     }
   }
   return -1;
-}`,
+}
+
+const grid = [[0, 0, 1, 0], [1, 0, 1, 0], [0, 0, 0, 0]];
+console.log(bfsGrid(grid, [0, 0], [2, 3]));`,
       },
       java: {
-        code: `int bfsGrid(int[][] grid, int sr, int sc, int gr, int gc) {
-  int R = grid.length, C = grid[0].length;
-  boolean[][] seen = new boolean[R][C];
-  Queue<int[]> q = new ArrayDeque<>();
-  q.add(new int[]{sr, sc, 0}); seen[sr][sc] = true;
-  int[][] dirs = {{0,1},{1,0},{0,-1},{-1,0}};
-  while (!q.isEmpty()) {
-    int[] cur = q.poll();
-    if (cur[0] == gr && cur[1] == gc) return cur[2];
-    for (int[] d : dirs) {
-      int nr = cur[0] + d[0], nc = cur[1] + d[1];
-      if (nr >= 0 && nc >= 0 && nr < R && nc < C && grid[nr][nc] == 0 && !seen[nr][nc]) {
-        seen[nr][nc] = true; q.add(new int[]{nr, nc, cur[2] + 1});
+        code: `import java.util.ArrayDeque;
+import java.util.Queue;
+
+public class BfsGrid {
+  static int bfsGrid(int[][] grid, int sr, int sc, int gr, int gc) {
+    int R = grid.length, C = grid[0].length;
+    boolean[][] seen = new boolean[R][C];
+    Queue<int[]> q = new ArrayDeque<>();
+    q.add(new int[]{sr, sc, 0}); seen[sr][sc] = true;
+    int[][] dirs = {{0,1},{1,0},{0,-1},{-1,0}};
+    while (!q.isEmpty()) {
+      int[] cur = q.poll();
+      if (cur[0] == gr && cur[1] == gc) return cur[2];
+      for (int[] d : dirs) {
+        int nr = cur[0] + d[0], nc = cur[1] + d[1];
+        if (nr >= 0 && nc >= 0 && nr < R && nc < C && grid[nr][nc] == 0 && !seen[nr][nc]) {
+          seen[nr][nc] = true; q.add(new int[]{nr, nc, cur[2] + 1});
+        }
       }
     }
+    return -1;
   }
-  return -1;
+
+  public static void main(String[] args) {
+    int[][] grid = {
+      {0, 0, 1, 0},
+      {1, 0, 1, 0},
+      {0, 0, 0, 0}
+    };
+    System.out.println(bfsGrid(grid, 0, 0, 2, 3));
+  }
 }`,
       },
       cpp: {
-        code: `int bfsGrid(vector<vector<int>>& grid, pair<int,int> s, pair<int,int> g) {
+        code: `#include <iostream>
+#include <queue>
+#include <tuple>
+#include <utility>
+#include <vector>
+using namespace std;
+
+int bfsGrid(vector<vector<int>>& grid, pair<int,int> s, pair<int,int> g) {
   int R = grid.size(), C = grid[0].size();
   vector<vector<bool>> seen(R, vector<bool>(C));
   queue<tuple<int,int,int>> q; q.push({s.first, s.second, 0}); seen[s.first][s.second] = true;
@@ -474,10 +616,24 @@ def bfs_grid(grid, start, goal):
     }
   }
   return -1;
+}
+
+int main() {
+  vector<vector<int>> grid = {
+    {0, 0, 1, 0},
+    {1, 0, 1, 0},
+    {0, 0, 0, 0}
+  };
+  cout << bfsGrid(grid, {0, 0}, {2, 3}) << endl;
+  return 0;
 }`,
       },
       go: {
-        code: `func bfsGrid(grid [][]int, sr, sc, gr, gc int) int {
+        code: `package main
+
+import "fmt"
+
+func bfsGrid(grid [][]int, sr, sc, gr, gc int) int {
   R, C := len(grid), len(grid[0])
   seen := make([][]bool, R)
   for i := range seen { seen[i] = make([]bool, C) }
@@ -494,6 +650,15 @@ def bfs_grid(grid, start, goal):
     }
   }
   return -1
+}
+
+func main() {
+  grid := [][]int{
+    {0, 0, 1, 0},
+    {1, 0, 1, 0},
+    {0, 0, 0, 0},
+  }
+  fmt.Println(bfsGrid(grid, 0, 0, 2, 3))
 }`,
       },
     },
@@ -565,7 +730,16 @@ def bfs_grid(grid, start, goal):
         return
     seen.add((r, c))
     for dr, dc in ((0,1),(1,0),(0,-1),(-1,0)):
-        dfs_grid(grid, r + dr, c + dc, seen)`,
+        dfs_grid(grid, r + dr, c + dc, seen)
+
+grid = [
+    [0, 0, 1, 0],
+    [1, 0, 1, 0],
+    [0, 0, 0, 0],
+]
+seen = set()
+dfs_grid(grid, 0, 0, seen)
+print(len(seen))`,
       },
       javascript: {
         code: `function dfsGrid(grid, r, c, seen = new Set()) {
@@ -574,7 +748,12 @@ def bfs_grid(grid, start, goal):
   if (grid[r][c] !== 0 || seen.has(k)) return;
   seen.add(k);
   for (const [dr, dc] of [[0,1],[1,0],[0,-1],[-1,0]]) dfsGrid(grid, r + dr, c + dc, seen);
-}`,
+}
+
+const grid = [[0, 0, 1, 0], [1, 0, 1, 0], [0, 0, 0, 0]];
+const seen = new Set();
+dfsGrid(grid, 0, 0, seen);
+console.log(seen.size);`,
       },
       typescript: {
         code: `function dfsGrid(grid: number[][], r: number, c: number, seen = new Set<string>()): void {
@@ -583,33 +762,93 @@ def bfs_grid(grid, start, goal):
   if (grid[r][c] !== 0 || seen.has(k)) return;
   seen.add(k);
   for (const [dr, dc] of [[0,1],[1,0],[0,-1],[-1,0]]) dfsGrid(grid, r + dr, c + dc, seen);
-}`,
+}
+
+const grid = [[0, 0, 1, 0], [1, 0, 1, 0], [0, 0, 0, 0]];
+const seen = new Set<string>();
+dfsGrid(grid, 0, 0, seen);
+console.log(seen.size);`,
       },
       java: {
-        code: `void dfsGrid(int[][] grid, int r, int c, boolean[][] seen) {
-  if (r < 0 || c < 0 || r >= grid.length || c >= grid[0].length) return;
-  if (grid[r][c] != 0 || seen[r][c]) return;
-  seen[r][c] = true;
-  dfsGrid(grid, r, c + 1, seen); dfsGrid(grid, r + 1, c, seen);
-  dfsGrid(grid, r, c - 1, seen); dfsGrid(grid, r - 1, c, seen);
+        code: `public class DfsGrid {
+  static void dfsGrid(int[][] grid, int r, int c, boolean[][] seen) {
+    if (r < 0 || c < 0 || r >= grid.length || c >= grid[0].length) return;
+    if (grid[r][c] != 0 || seen[r][c]) return;
+    seen[r][c] = true;
+    dfsGrid(grid, r, c + 1, seen); dfsGrid(grid, r + 1, c, seen);
+    dfsGrid(grid, r, c - 1, seen); dfsGrid(grid, r - 1, c, seen);
+  }
+
+  public static void main(String[] args) {
+    int[][] grid = {
+      {0, 0, 1, 0},
+      {1, 0, 1, 0},
+      {0, 0, 0, 0}
+    };
+    boolean[][] seen = new boolean[3][4];
+    dfsGrid(grid, 0, 0, seen);
+    int count = 0;
+    for (boolean[] row : seen) for (boolean cell : row) if (cell) count++;
+    System.out.println(count);
+  }
 }`,
       },
       cpp: {
-        code: `void dfsGrid(vector<vector<int>>& g, int r, int c, vector<vector<bool>>& seen) {
+        code: `#include <iostream>
+#include <vector>
+using namespace std;
+
+void dfsGrid(vector<vector<int>>& g, int r, int c, vector<vector<bool>>& seen) {
   if (r < 0 || c < 0 || r >= (int)g.size() || c >= (int)g[0].size()) return;
   if (g[r][c] != 0 || seen[r][c]) return;
   seen[r][c] = true;
   dfsGrid(g, r, c + 1, seen); dfsGrid(g, r + 1, c, seen);
   dfsGrid(g, r, c - 1, seen); dfsGrid(g, r - 1, c, seen);
+}
+
+int main() {
+  vector<vector<int>> grid = {
+    {0, 0, 1, 0},
+    {1, 0, 1, 0},
+    {0, 0, 0, 0}
+  };
+  vector<vector<bool>> seen(3, vector<bool>(4, false));
+  dfsGrid(grid, 0, 0, seen);
+  int count = 0;
+  for (auto& row : seen) for (bool cell : row) if (cell) count++;
+  cout << count << endl;
+  return 0;
 }`,
       },
       go: {
-        code: `func dfsGrid(grid [][]int, r, c int, seen [][]bool) {
+        code: `package main
+
+import "fmt"
+
+func dfsGrid(grid [][]int, r, c int, seen [][]bool) {
   if r < 0 || c < 0 || r >= len(grid) || c >= len(grid[0]) { return }
   if grid[r][c] != 0 || seen[r][c] { return }
   seen[r][c] = true
   dfsGrid(grid, r, c+1, seen); dfsGrid(grid, r+1, c, seen)
   dfsGrid(grid, r, c-1, seen); dfsGrid(grid, r-1, c, seen)
+}
+
+func main() {
+  grid := [][]int{
+    {0, 0, 1, 0},
+    {1, 0, 1, 0},
+    {0, 0, 0, 0},
+  }
+  seen := make([][]bool, 3)
+  for i := range seen { seen[i] = make([]bool, 4) }
+  dfsGrid(grid, 0, 0, seen)
+  count := 0
+  for _, row := range seen {
+    for _, cell := range row {
+      if cell { count++ }
+    }
+  }
+  fmt.Println(count)
 }`,
       },
     },
@@ -683,7 +922,9 @@ while left < right:
         if s == target: return (l, r)
         if s < target: l += 1
         else: r -= 1
-    return None`,
+    return None
+
+print(two_pointers([1, 3, 4, 6, 8, 11], 10))`,
       },
       javascript: {
         code: `function twoPointers(arr, target) {
@@ -694,7 +935,9 @@ while left < right:
     if (s < target) l++; else r--;
   }
   return null;
-}`,
+}
+
+console.log(twoPointers([1, 3, 4, 6, 8, 11], 10));`,
       },
       typescript: {
         code: `function twoPointers(arr: number[], target: number): [number, number] | null {
@@ -705,21 +948,37 @@ while left < right:
     if (s < target) l++; else r--;
   }
   return null;
-}`,
+}
+
+console.log(twoPointers([1, 3, 4, 6, 8, 11], 10));`,
       },
       java: {
-        code: `int[] twoPointers(int[] a, int target) {
-  int l = 0, r = a.length - 1;
-  while (l < r) {
-    int s = a[l] + a[r];
-    if (s == target) return new int[]{l, r};
-    if (s < target) l++; else r--;
+        code: `import java.util.Arrays;
+
+public class TwoPointers {
+  static int[] twoPointers(int[] a, int target) {
+    int l = 0, r = a.length - 1;
+    while (l < r) {
+      int s = a[l] + a[r];
+      if (s == target) return new int[]{l, r};
+      if (s < target) l++; else r--;
+    }
+    return new int[]{-1, -1};
   }
-  return new int[]{-1, -1};
+
+  public static void main(String[] args) {
+    int[] values = {1, 3, 4, 6, 8, 11};
+    System.out.println(Arrays.toString(twoPointers(values, 10)));
+  }
 }`,
       },
       cpp: {
-        code: `pair<int,int> twoPointers(vector<int>& a, int target) {
+        code: `#include <iostream>
+#include <utility>
+#include <vector>
+using namespace std;
+
+pair<int,int> twoPointers(vector<int>& a, int target) {
   int l = 0, r = (int)a.size() - 1;
   while (l < r) {
     int s = a[l] + a[r];
@@ -727,10 +986,21 @@ while left < right:
     if (s < target) l++; else r--;
   }
   return {-1, -1};
+}
+
+int main() {
+  vector<int> values = {1, 3, 4, 6, 8, 11};
+  pair<int,int> result = twoPointers(values, 10);
+  cout << "(" << result.first << ", " << result.second << ")" << endl;
+  return 0;
 }`,
       },
       go: {
-        code: `func twoPointers(a []int, target int) (int, int) {
+        code: `package main
+
+import "fmt"
+
+func twoPointers(a []int, target int) (int, int) {
   l, r := 0, len(a)-1
   for l < r {
     s := a[l] + a[r]
@@ -738,6 +1008,10 @@ while left < right:
     if s < target { l++ } else { r-- }
   }
   return -1, -1
+}
+
+func main() {
+  fmt.Println(twoPointers([]int{1, 3, 4, 6, 8, 11}, 10))
 }`,
       },
     },
@@ -808,7 +1082,9 @@ for i from k to len(a) - 1:
     for i in range(k, len(a)):
         window += a[i] - a[i - k]
         best = max(best, window)
-    return best`,
+    return best
+
+print(max_window_sum([2, 5, 1, 8, 2, 9, 1], 3))`,
       },
       javascript: {
         code: `function maxWindowSum(a, k) {
@@ -820,7 +1096,9 @@ for i from k to len(a) - 1:
     best = Math.max(best, windowSum);
   }
   return best;
-}`,
+}
+
+console.log(maxWindowSum([2, 5, 1, 8, 2, 9, 1], 3));`,
       },
       typescript: {
         code: `function maxWindowSum(a: number[], k: number): number {
@@ -832,22 +1110,36 @@ for i from k to len(a) - 1:
     best = Math.max(best, windowSum);
   }
   return best;
-}`,
+}
+
+console.log(maxWindowSum([2, 5, 1, 8, 2, 9, 1], 3));`,
       },
       java: {
-        code: `int maxWindowSum(int[] a, int k) {
-  int win = 0;
-  for (int i = 0; i < k; i++) win += a[i];
-  int best = win;
-  for (int i = k; i < a.length; i++) {
-    win += a[i] - a[i - k];
-    best = Math.max(best, win);
+        code: `public class SlidingWindow {
+  static int maxWindowSum(int[] a, int k) {
+    int win = 0;
+    for (int i = 0; i < k; i++) win += a[i];
+    int best = win;
+    for (int i = k; i < a.length; i++) {
+      win += a[i] - a[i - k];
+      best = Math.max(best, win);
+    }
+    return best;
   }
-  return best;
+
+  public static void main(String[] args) {
+    int[] values = {2, 5, 1, 8, 2, 9, 1};
+    System.out.println(maxWindowSum(values, 3));
+  }
 }`,
       },
       cpp: {
-        code: `int maxWindowSum(vector<int>& a, int k) {
+        code: `#include <algorithm>
+#include <iostream>
+#include <vector>
+using namespace std;
+
+int maxWindowSum(vector<int>& a, int k) {
   int win = 0;
   for (int i = 0; i < k; i++) win += a[i];
   int best = win;
@@ -856,10 +1148,20 @@ for i from k to len(a) - 1:
     best = max(best, win);
   }
   return best;
+}
+
+int main() {
+  vector<int> values = {2, 5, 1, 8, 2, 9, 1};
+  cout << maxWindowSum(values, 3) << endl;
+  return 0;
 }`,
       },
       go: {
-        code: `func maxWindowSum(a []int, k int) int {
+        code: `package main
+
+import "fmt"
+
+func maxWindowSum(a []int, k int) int {
   win := 0
   for i := 0; i < k; i++ { win += a[i] }
   best := win
@@ -868,6 +1170,10 @@ for i from k to len(a) - 1:
     if win > best { best = win }
   }
   return best
+}
+
+func main() {
+  fmt.Println(maxWindowSum([]int{2, 5, 1, 8, 2, 9, 1}, 3))
 }`,
       },
     },

@@ -86,7 +86,7 @@ int linear_search(int arr[], int n, int target) {
 int main(void) {
     int arr[] = {4, 8, 15, 16, 23, 42};
     int index = linear_search(arr, 6, 15);
-    printf("%d\n", index);
+    printf("%d\\n", index);
     return 0;
 }`,
         notes: [
@@ -284,7 +284,7 @@ int binary_search(int arr[], int n, int target) {
 
 int main(void) {
     int arr[] = {2, 5, 8, 12, 16, 23, 38, 56, 72};
-    printf("%d\n", binary_search(arr, 9, 23));
+    printf("%d\\n", binary_search(arr, 9, 23));
     return 0;
 }`,
         notes: [

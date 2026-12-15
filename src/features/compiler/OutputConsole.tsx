@@ -14,6 +14,8 @@ import {
   combinedErrorText,
   formatMemory,
   formatSeconds,
+  isCrashOutput,
+  isSignalExitCode,
 } from './errorParsing';
 import type { ConsoleTab, ErrorLocation, RunResult, RunStatus } from './types';
 
@@ -38,7 +40,18 @@ const STATUS_STYLES: Record<RunStatus, string> = {
   'Time Limit Exceeded': 'border-amber-400/30 bg-amber-400/10 text-amber-300',
 };
 
-function StatusBadge({ status }: { status: RunStatus }) {
+function StatusBadge({
+  status,
+  exitedWithCode,
+}: {
+  status: RunStatus;
+  exitedWithCode?: number | null;
+}) {
+  const plainExit = exitedWithCode != null;
+  const label = plainExit ? `Exited with code ${exitedWithCode}` : status;
+  const style = plainExit
+    ? 'border-amber-400/30 bg-amber-400/10 text-amber-300'
+    : STATUS_STYLES[status];
   const icon =
     status === 'Running...' ? (
       <Loader2 size={12} className="animate-spin" aria-hidden="true" />
@@ -56,10 +69,10 @@ function StatusBadge({ status }: { status: RunStatus }) {
     <span
       role="status"
       aria-live="polite"
-      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-mono text-[10px] font-bold ${STATUS_STYLES[status]}`}
+      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-mono text-[10px] font-bold ${style}`}
     >
       {icon}
-      {status}
+      {label}
     </span>
   );
 }
@@ -84,6 +97,15 @@ export function OutputConsole({
   const [copied, setCopied] = useState(false);
   const rawError = combinedErrorText(result);
   const errorCount = errorLocations.length;
+  const exitCode = result?.exit_code ?? null;
+  const isPlainNonZeroExit =
+    status === 'Runtime Error' &&
+    exitCode !== null &&
+    exitCode !== 0 &&
+    !isSignalExitCode(exitCode) &&
+    !rawError &&
+    !isCrashOutput(result?.stderr) &&
+    !isCrashOutput(result?.stdout);
 
   const copyOutput = async () => {
     if (!result?.stdout) return;
@@ -152,7 +174,7 @@ export function OutputConsole({
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5">
-          <StatusBadge status={status} />
+          <StatusBadge status={status} exitedWithCode={isPlainNonZeroExit ? exitCode : null} />
           <span
             title="Execution time reported by the sandbox"
             className="inline-flex items-center gap-1 rounded-full border border-white/[0.08] bg-white/[0.03] px-2 py-1 font-mono text-[10px] font-semibold text-[#9AA39A]"
@@ -245,6 +267,17 @@ export function OutputConsole({
               </div>
             )}
 
+            {result?.stdout && (
+              <div>
+                <p className="mb-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-[#687068]">
+                  Standard output
+                </p>
+                <pre className="scrollbar-thin max-h-72 overflow-auto whitespace-pre-wrap break-words rounded-xl border border-white/[0.08] bg-[#060706] p-3 font-mono text-[11px] leading-relaxed text-[#F5F7F5]">
+                  {result.stdout}
+                </pre>
+              </div>
+            )}
+
             {errorLocations.length > 0 && (
               <div>
                 <p className="mb-2 font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-[#687068]">
@@ -303,12 +336,40 @@ export function OutputConsole({
               status !== 'Running...' &&
               status !== 'Success' &&
               !runError &&
-              !rawError && (
+              !rawError &&
+              (isPlainNonZeroExit ? (
                 <div className="rounded-xl border border-amber-400/25 bg-amber-400/10 p-3.5 text-xs leading-relaxed text-amber-200">
-                  The sandbox reported <strong>{status}</strong> but returned no error text. Try
-                  running again, or simplify the program to isolate the problem.
+                  <p className="font-bold">Program exited with code {exitCode}</p>
+                  <p className="mt-1">
+                    The program finished with a non-zero exit code but did not write anything to
+                    stderr. Check that the <strong>STDIN</strong> box contains the input your
+                    program expects, and make sure the selected language matches the code you
+                    wrote.
+                  </p>
                 </div>
-              )}
+              ) : (
+                <div className="rounded-xl border border-amber-400/25 bg-amber-400/10 p-3.5 text-xs leading-relaxed text-amber-200">
+                  <p>
+                    The sandbox reported <strong>{status}</strong> but returned no error text.
+                  </p>
+                  {status === 'Time Limit Exceeded' ? (
+                    <p className="mt-1">
+                      The program ran longer than the sandbox time limit and was stopped. Check
+                      for infinite loops or missing input handling.
+                    </p>
+                  ) : status === 'Compile Error' ? (
+                    <p className="mt-1">
+                      Compilation failed without diagnostics. Check that the selected language
+                      matches the code you wrote.
+                    </p>
+                  ) : (
+                    <p className="mt-1">
+                      Exit code: <strong>{exitCode ?? 'unknown'}</strong>. The program may have
+                      crashed with a signal or failed to start.
+                    </p>
+                  )}
+                </div>
+              ))}
 
             {(status === 'Idle' || status === 'Running...') && !runError && errorLocations.length === 0 && (
               <div className="flex min-h-[180px] flex-col items-center justify-center rounded-xl border border-dashed border-white/15 bg-white/[0.02] px-6 text-center">
